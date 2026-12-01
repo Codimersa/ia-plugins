@@ -10,6 +10,9 @@ Each release updates the version in `plugins/ai-flow/.claude-plugin/plugin.json`
 
 ## [Unreleased]
 
+### Added
+- Root README: Mermaid diagram of the whole flow, including bugs.
+
 ## [1.5.0] - 2026-12-01
 
 ### Added

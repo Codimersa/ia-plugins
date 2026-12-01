@@ -27,6 +27,54 @@ Si el repo en el que trabajas ya corrió `/ai-flow:setup`, Claude Code te ofrece
 | Dev | `/ai-flow:sync` | Después de un merge: busca tus historias y bugs en progreso cuyo PR ya está mergeado y los pasa todos a **Ready for testing**, con un comentario para el PO. |
 | Dev | `/ai-flow:setup spec-kit` o `superpowers` | Cambia la herramienta de desarrollo (para el equipo o solo para ti). |
 
+## El flujo
+
+```mermaid
+flowchart TD
+    subgraph PO["PO / PM"]
+        A["Escribe la idea<br/>Wiki: /Ideas"]
+        B["/ai-flow:create-epic<br/>BMAD: PRD, diseño, arquitectura, historias"]
+        C{"¿Aprueba<br/>cada etapa?"}
+        D["Documentos en Wiki: /Epicas<br/>Historias en Boards: Draft"]
+        BUG["Reporta un Bug en Boards<br/>pasos, esperado, actual"]
+        E{"¿Historia o bug<br/>listo?"}
+        N{"¿Pasa la prueba?"}
+        O(["Done"])
+    end
+
+    subgraph DEV["Dev"]
+        F["/ai-flow:take-task id<br/>Plan"]
+        R["Bug: test que<br/>reproduce el fallo"]
+        G{"¿Aprueba<br/>el plan?"}
+        H["Tasks + rama feature/ o fix/<br/>Boards: In Progress"]
+        I["TDD: test que falla, código, commit AB#id"]
+        J["Pull request con AB#id<br/>Checks + revisión humana"]
+        K{"¿Aprobado?"}
+        L["Merge a main"]
+        M["/ai-flow:sync<br/>Boards: Ready for testing"]
+        X["Blocked<br/>con comentario"]
+    end
+
+    A --> B --> C
+    C -- "No, corregir" --> B
+    C -- "Sí" --> D --> E
+    BUG --> E
+    E -- "No, corregir en Boards" --> E
+    E -- "Sí: To-Do" --> F
+    F -- "Historia" --> G
+    F -- "Bug" --> R --> G
+    G -- "No" --> F
+    G -- "Sí" --> H --> I --> J --> K
+    I -. "algo externo lo frena" .-> X
+    X -. "se resuelve" .-> I
+    K -- "Cambios" --> I
+    K -- "Sí" --> L --> M --> N
+    N -- "No: vuelve a In Progress" --> I
+    N -- "Sí" --> O
+```
+
+Los rombos son decisiones de una persona: nada avanza sin ellas. Solo el PO pasa una historia o un bug a **To-Do** y a **Done**. Un bug no pasa por BMAD: el PO lo reporta en Boards y sigue el mismo camino desde To-Do.
+
 El flujo completo y la configuración del tablero: [`docs/azure-boards-github-setup.md`](docs/azure-boards-github-setup.md).
 
 ## Actualizar
