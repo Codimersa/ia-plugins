@@ -24,7 +24,7 @@ If `$ARGUMENTS` is `superpowers` or `spec-kit` **and** `.claude/ai-flow.json` al
 
 ## 2. Complete the team configuration
 
-If `.claude/ai-flow.json` is missing, create it from the template:
+If `.claude/ai-flow.json` is missing, create it from the template. If it exists but is incomplete (the `codimersa-ia` CLI writes it without the board's data: empty `project`, `workItemTypes.story`, `states`, `taskStates` or `wiki.name`), keep what it has and do only the steps below whose values are missing:
 
 1. **Project**: call `mcp__azure-devops__core_list_projects` and ask which one to use. If the MCP doesn't respond, go to step 5.
 2. **Repository and base branch**: infer them from `git remote get-url origin` (must be a github.com remote) and `git symbolic-ref refs/remotes/origin/HEAD`; confirm with the user. If there is no remote yet, leave `repository` empty and flag it in the summary.

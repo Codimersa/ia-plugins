@@ -20,6 +20,15 @@ Claude Code plugin for Codimersa's AI-assisted delivery flow. POs and PMs turn a
 
 The plugin ships the Azure DevOps MCP for the `codimersa` organization; the first call opens the Microsoft sign-in (use the work account). Then, in the working repo, run `/ai-flow:setup`. It tells you what's missing: BMAD, Superpowers or Spec Kit, `gh`, the GitHub check and the engineering rules.
 
+## CLI
+
+`cli/codimersa-ia.mjs` in this marketplace repo prepares a repo without opening Claude Code. It shares the templates in `references/`.
+
+- `codimersa-ia new <name>`: creates a new repo with the flow's files and a first commit (`--github` also creates the private GitHub repo).
+- `codimersa-ia adopt [path]`: analyzes an existing repo (stack, test/lint/build commands, migrations, CI, ADRs), adds the flow's files and prefills the engineering rules with what it found. `--dry-run` only reports.
+
+It can't read Azure Boards, so it leaves the project's states for `/ai-flow:setup`.
+
 ## Configuration
 
 - `.claude/ai-flow.json`: team configuration, committed. Project, states, dev tool and paths to the contract, rules and graph. Template: `references/config-example.json`.

@@ -6,12 +6,20 @@ Changes to the `ai-flow` plugin. Format based on [Keep a Changelog](https://keep
 - **Minor**: new behavior that works with the existing config.
 - **Patch**: fixes and wording.
 
-Each release updates the version in `plugins/ai-flow/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` (both the same), adds an entry here and gets a git tag `ai-flow-v<version>`.
+Each release updates the version in `plugins/ai-flow/.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` and `package.json` (all the same), adds an entry here and gets a git tag `ai-flow-v<version>`.
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-01
+
 ### Added
+- `codimersa-ia` CLI (`cli/codimersa-ia.mjs`, run with `npx github:Codimersa/ia-plugins`):
+  - `new <name>` creates a repo with the flow's files and a first commit; `--github` also creates the private GitHub repo.
+  - `adopt [path]` analyzes an existing repo (stack, commands, migrations, CI, ADRs), adds the flow's files and prefills the engineering rules with what it found. `--dry-run` only reports. It never overwrites existing files or commits.
 - Root README: Mermaid diagram of the whole flow, including bugs.
+
+### Changed
+- `setup` completes a partial `.claude/ai-flow.json` (as written by the CLI) instead of only creating a missing one.
 
 ## [1.5.0] - 2026-12-01
 

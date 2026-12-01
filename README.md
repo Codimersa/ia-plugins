@@ -15,6 +15,30 @@ Reinicia Claude Code. El plugin trae el MCP de Azure DevOps (organización `codi
 
 Si el repo en el que trabajas ya corrió `/ai-flow:setup`, Claude Code te ofrece instalar todo al abrirlo.
 
+## Preparar un repo desde la terminal
+
+El CLI `codimersa-ia` prepara un repo sin abrir Claude Code. No hay que instalarlo: se ejecuta con `npx` (necesita Node 20 o más y acceso a este repo).
+
+**Repo nuevo**, con los archivos del flujo y el primer commit:
+
+```
+npx github:Codimersa/ia-plugins new servicio-pagos
+```
+
+Con `--github` crea además el repo privado en la organización y lo sube.
+
+**Repo que ya existe.** Lo analiza y le agrega el flujo:
+
+```
+npx github:Codimersa/ia-plugins adopt . --dry-run
+```
+
+Muestra qué encontró (lenguaje, framework, comandos de pruebas, lint y build, migraciones, CI, ADRs) y qué archivos escribiría. Sin `--dry-run` los escribe y deja las reglas de ingeniería con esos datos ya puestos; lo demás queda como `TODO` para el equipo. Nunca reemplaza un archivo que ya existe ni hace commit: los cambios quedan para que los revises.
+
+En los dos casos, el último paso es abrir el repo en Claude Code y correr `/ai-flow:setup`, que lee el tablero de Azure y completa el proyecto, los estados y la Wiki. El CLI no puede leer Azure.
+
+Opciones: `npx github:Codimersa/ia-plugins help`.
+
 ## Qué usa cada rol
 
 | Rol | Comando | Qué hace |
@@ -99,8 +123,8 @@ Luego reinicia Claude Code. Para ver la versión instalada: `/plugin`.
 ## Mantener el plugin
 
 - Cambios por PR, con revisión. Cada cambio se anota en [`CHANGELOG.md`](CHANGELOG.md) (primero bajo *Unreleased*).
-- Cada cambio sube la versión en `plugins/ai-flow/.claude-plugin/plugin.json` y en `.claude-plugin/marketplace.json` (las dos iguales).
-- Valida antes de hacer merge: `claude plugin validate .`
+- Cada cambio sube la versión en `plugins/ai-flow/.claude-plugin/plugin.json`, en `.claude-plugin/marketplace.json` y en `package.json` (las tres iguales).
+- Valida antes de hacer merge: `claude plugin validate .` y `npm test` (pruebas del CLI).
 - Al publicar una versión: mueve *Unreleased* a la versión nueva en el CHANGELOG, haz commit y crea el tag `ai-flow-v<versión>`.
 - Las skills dependen de los nombres de los agentes de BMAD (`bmad-agent-po`, `bmad-agent-pm`, …) y de Superpowers. Probado con BMAD 7.1.0. Si actualizan BMAD, prueben `create-epic` antes de publicar.
 - El contenido del plugin (skills, plantillas) está en inglés; los agentes hablan con el usuario en su idioma.
