@@ -1,0 +1,50 @@
+# AI flow checks: every PR references a work item with AB#<id>,
+# and never uses closing keywords (fix/fixes/fixed AB#) that would let the
+# Azure Boards GitHub app close the story. Only the PO closes stories.
+name: ai-flow-checks
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  work-item-reference:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check AB# reference and closing keywords
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          fail=0
+          closing='\b(fix|fixes|fixed|close|closes|closed|resolve|resolves|resolved)[[:space:]:]+AB#[0-9]+'
+
+          if ! printf '%s\n%s\n' "$PR_TITLE" "$PR_BODY" | grep -Eq 'AB#[0-9]+'; then
+            echo "::error::The PR title or description must reference a work item as AB#<id>."
+            fail=1
+          fi
+
+          if printf '%s\n%s\n' "$PR_TITLE" "$PR_BODY" | grep -Eiq "$closing"; then
+            echo "::error::Remove closing keywords before AB# in the PR title or description. Use only AB#<id>; the PO closes the story."
+            fail=1
+          fi
+
+          bad_commits=$(git log --format='%h %s%n%b' "$BASE_SHA..$HEAD_SHA" | grep -Ei "$closing" || true)
+          if [ -n "$bad_commits" ]; then
+            echo "::error::Commit messages use closing keywords before AB#. Reword them to use only AB#<id>:"
+            echo "$bad_commits"
+            fail=1
+          fi
+
+          exit "$fail"

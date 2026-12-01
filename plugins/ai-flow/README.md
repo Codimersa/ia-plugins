@@ -1,0 +1,31 @@
+# ai-flow
+
+Claude Code plugin for Codimersa's AI-assisted delivery flow. POs and PMs turn an idea into stories in Azure Boards with BMAD; devs implement each story with TDD using Superpowers or Spec Kit, and open the pull request on GitHub.
+
+## Commands
+
+| Command | Who | What it does |
+|---|---|---|
+| `/ai-flow:setup [superpowers\|spec-kit]` | Tech lead or dev | Creates `.claude/ai-flow.json`, initializes BMAD, declares the repo's plugins, adds the GitHub check and reports what's missing. Also switches the dev tool. |
+| `/ai-flow:create-epic <idea or wiki page>` | PO / PM | Reads the idea (text or a page in the project wiki), runs PRD → design → architecture → stories with BMAD, publishes the approved documents to the wiki and the stories to Boards in the draft state. |
+| `/ai-flow:take-task <id>` | Dev | Reads the work item, takes it, plans and implements with TDD (Superpowers or Spec Kit), opens the PR and, after the merge, moves it to pending acceptance. |
+
+## Installation
+
+```
+/plugin marketplace add <path-or-repo-of-codimersa-plugins>
+/plugin install ai-flow@codimersa
+```
+
+The plugin ships the Azure DevOps MCP for the `codimersa` organization; the first call opens the Microsoft sign-in (use the work account). Then, in the working repo, run `/ai-flow:setup`. It tells you what's missing: BMAD, Superpowers or Spec Kit, `gh`, the GitHub check and the engineering rules.
+
+## Configuration
+
+- `.claude/ai-flow.json`: team configuration, committed. Project, states, dev tool and paths to the contract, rules and graph. Template: `references/config-example.json`.
+- `wiki` in `.claude/ai-flow.json`: the project wiki's name and the `/Ideas` and `/Epicas` paths. Empty name = no wiki; documents stay in `_bmad-output/`.
+- `.claude/ai-flow.local.json`: personal preference (`devTool`), not committed. Useful for comparing tools in the pilot.
+- `references/story-contract.md`: default story contract. The repo's version wins.
+- `references/engineering-rules-template.md`: starting point for the repo's engineering rules; the team fills in the `TODO`s.
+- `references/ai-flow-checks.yml`: GitHub Actions check that requires `AB#<id>` and blocks closing keywords.
+
+Azure Boards and GitHub setup: see `docs/azure-boards-github-setup.md` in this marketplace repo.

@@ -1,0 +1,34 @@
+{
+  "organization": "codimersa",
+  "project": "PROJECT-NAME",
+  "repository": "github-org/repo-name",
+  "baseBranch": "main",
+  "devTool": "superpowers",
+  "workItemTypes": {
+    "story": "Product Backlog Item",
+    "task": "Task"
+  },
+  "createTasks": true,
+  "states": {
+    "draft": "New",
+    "ready": "To Do",
+    "inProgress": "In Progress",
+    "blocked": "Blocked",
+    "pendingAcceptance": "Ready for Testing",
+    "closed": "Done"
+  },
+  "taskStates": {
+    "todo": "To Do",
+    "inProgress": "In Progress",
+    "done": "Done"
+  },
+  "wiki": {
+    "name": "PROJECT-NAME.wiki",
+    "ideasPath": "/Ideas",
+    "epicsPath": "/Epicas"
+  },
+  "contract": "docs/flow/story-contract.md",
+  "rules": "docs/flow/engineering-rules.md",
+  "graph": "graphify-out/",
+  "branchPattern": "feature/AB{id}-{slug}"
+}
