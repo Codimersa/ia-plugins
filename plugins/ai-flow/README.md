@@ -13,7 +13,7 @@ Claude Code plugin for Codimersa's AI-assisted delivery flow. POs and PMs turn a
 ## Installation
 
 ```
-/plugin marketplace add <path-or-repo-of-codimersa-plugins>
+/plugin marketplace add <github-org>/codimersa-ia-plugins
 /plugin install ai-flow@codimersa
 ```
 

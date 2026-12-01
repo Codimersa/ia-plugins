@@ -10,6 +10,9 @@ Each release updates the version in `plugins/ai-flow/.claude-plugin/plugin.json`
 
 ## [Unreleased]
 
+### Changed
+- READMEs: the marketplace repo is `codimersa-ia-plugins` on GitHub.
+
 ## [1.3.0] - 2026-12-01
 
 ### Added

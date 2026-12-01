@@ -7,7 +7,7 @@ Marketplace interno con el plugin **`ai-flow`**: el flujo de entrega asistido po
 Necesitas [Claude Code](https://claude.com/claude-code) (app de escritorio o terminal), acceso de lectura a este repo y `gh auth login` hecho.
 
 ```
-/plugin marketplace add <org>/<este-repo>
+/plugin marketplace add <org-de-github>/codimersa-ia-plugins
 /plugin install ai-flow@codimersa
 ```
 
