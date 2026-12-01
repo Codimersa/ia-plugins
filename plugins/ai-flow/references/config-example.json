@@ -6,6 +6,7 @@
   "devTool": "superpowers",
   "workItemTypes": {
     "story": "Product Backlog Item",
+    "bug": "Bug",
     "task": "Task"
   },
   "createTasks": true,

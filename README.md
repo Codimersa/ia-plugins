@@ -22,7 +22,9 @@ Si el repo en el que trabajas ya corrió `/ai-flow:setup`, Claude Code te ofrece
 | Tech lead (una vez por repo) | `/ai-flow:setup` | Crea `.claude/ai-flow.json`, prepara BMAD, el check de GitHub, el contrato de historias y la plantilla de reglas. Dice qué falta. |
 | PO / PM | `/ai-flow:create-epic <idea o página de la Wiki>` | Idea → PRD → diseño → arquitectura → historias, con tu aprobación en cada etapa. Publica los documentos en la Wiki y las historias en Boards como borrador. |
 | PO | *(en Boards)* | Revisa cada historia y la pasa a **To-Do**. Al final la prueba y la pasa a **Done**. Solo el PO hace estos dos pasos. |
-| Dev | `/ai-flow:take-task <id>` | Toma la historia, crea el plan (lo apruebas), las Tasks y la rama, implementa con TDD y abre el PR con `AB#<id>`. Después del merge la pasa a **Ready for testing**. |
+| Dev | `/ai-flow:take-task <id>` | Toma la historia, crea el plan (lo apruebas), las Tasks y la rama, implementa con TDD y abre el PR con `AB#<id>`. Crea una Task por criterio de aceptación. Después del merge, `/ai-flow:sync` la pasa a **Ready for testing**. |
+| Dev | `/ai-flow:take-task <id de un Bug>` | Igual que una historia, pero empieza por un test que reproduce el fallo. El Bug debe tener pasos para reproducir, resultado esperado y resultado actual. |
+| Dev | `/ai-flow:sync` | Después de un merge: busca tus historias y bugs en progreso cuyo PR ya está mergeado y los pasa todos a **Ready for testing**, con un comentario para el PO. |
 | Dev | `/ai-flow:setup spec-kit` o `superpowers` | Cambia la herramienta de desarrollo (para el equipo o solo para ti). |
 
 El flujo completo y la configuración del tablero: [`docs/azure-boards-github-setup.md`](docs/azure-boards-github-setup.md).

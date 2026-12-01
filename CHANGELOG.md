@@ -10,6 +10,17 @@ Each release updates the version in `plugins/ai-flow/.claude-plugin/plugin.json`
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-01
+
+### Added
+- `/ai-flow:sync`: finds the dev's in-progress stories and bugs whose pull request is merged and moves them to pending acceptance in one go, closing their Tasks and commenting for the PO.
+- Bugs: `take-task` accepts a Bug (`workItemTypes.bug`). It starts from a test that reproduces it, uses a `fix/` branch and a single Task. The story contract has a section for bugs. `setup` enables it only if the Bug type has the flow's states.
+- The PR description ends with an "After the merge" checklist that points to `/ai-flow:sync`.
+
+### Changed
+- Tasks in Boards: one per acceptance criterion plus one `PR and review`, instead of one per plan step.
+- `take-task` stops on an Epic or Feature and asks which story to take.
+
 ## [1.4.0] - 2026-12-01
 
 ### Added

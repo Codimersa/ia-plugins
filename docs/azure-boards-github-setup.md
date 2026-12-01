@@ -24,7 +24,8 @@ The flow in one line: the PO/PM create stories with `/ai-flow:create-epic` → t
 | **Ready for Testing** | Resolved | Create | `pendingAcceptance` | Dev, after the merge |
 | Done | Completed | Exists | `closed` | PO only |
 
-3. **Task → States**: To Do, In Progress and Done already exist. Optionally add **Blocked** (In Progress). Tasks are created by `take-task` from the approved plan and the dev closes them; no PO rule on Tasks.
+3. **Task → States**: To Do, In Progress and Done already exist. Optionally add **Blocked** (In Progress). `take-task` creates one Task per acceptance criterion plus one for the PR, and the dev closes them; no PO rule on Tasks.
+   **Bug**: if devs will take bugs with `take-task`, the Bug type needs the same states and rules as Product Backlog Item. Without them, `setup` leaves bugs out of the flow.
 4. **Group and rules**: as in steps 3 and 4 below, on *Product Backlog Item*, with `To Do` in place of `Ready` and `Done` in place of `Closed`.
 5. **Switch the project**: *Organization settings → Boards → Process → Scrum → Projects* → `Transformación Codimersa` → *Change process* → `Scrum-AIFlow`.
 6. **Board** (*Backlogs → Board → Configure → Columns*). The team's board already has the right columns, but they're mapped to Scrum states that can't tell them apart (In Progress and Blocked both map to Approved, and To-Do maps to New, so drafts and ready stories are mixed). After the process change, remap them one to one and add a draft column first:

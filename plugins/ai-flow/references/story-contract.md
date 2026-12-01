@@ -51,3 +51,15 @@ This is the format BMAD's PO agent (`bmad-agent-po`) writes and `bmad-build` exp
 ## Size
 
 A dev finishes a story in three days or less, tests included.
+
+## Bugs
+
+A bug is **ready to take** when it's in the `ready` state (set by the PO) and its description has:
+
+1. **Steps to reproduce**: numbered, starting from a known state. Someone who doesn't know the feature can follow them.
+2. **Expected result**: what should happen.
+3. **Actual result**: what happens instead, with the error message or a screenshot.
+4. **Where**: environment and version (or date) where it was seen, and whether it happens always or sometimes.
+5. **Related story**: `AB#<id>` of the story it comes from, if known.
+
+Acceptance criteria are optional for a bug: the expected result is the criterion. The fix starts with an automated test that reproduces the bug. If the "fix" changes what the product should do, it isn't a bug: it's a new story.

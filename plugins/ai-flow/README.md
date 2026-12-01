@@ -8,7 +8,8 @@ Claude Code plugin for Codimersa's AI-assisted delivery flow. POs and PMs turn a
 |---|---|---|
 | `/ai-flow:setup [superpowers\|spec-kit]` | Tech lead or dev | Creates `.claude/ai-flow.json`, initializes BMAD, declares the repo's plugins, adds the GitHub check and reports what's missing. Also switches the dev tool. |
 | `/ai-flow:create-epic <idea or wiki page>` | PO / PM | Reads the idea (text or a page in the project wiki), runs PRD → design → architecture → stories with BMAD, publishes the approved documents to the wiki and the stories to Boards in the draft state. |
-| `/ai-flow:take-task <id>` | Dev | Reads the work item, takes it, plans and implements with TDD (Superpowers or Spec Kit), opens the PR and, after the merge, moves it to pending acceptance. |
+| `/ai-flow:take-task <id>` | Dev | Reads the work item (story or bug), takes it, plans and implements with TDD (Superpowers or Spec Kit), creates one Task per acceptance criterion and opens the PR. |
+| `/ai-flow:sync` | Dev | Finds your in-progress stories and bugs whose PR is already merged and moves them all to pending acceptance, with a comment for the PO. |
 
 ## Installation
 
