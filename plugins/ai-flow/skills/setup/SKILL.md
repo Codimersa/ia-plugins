@@ -60,9 +60,11 @@ So that everyone who opens the repo gets the same plugins, create or complete `.
 ```json
 {
   "extraKnownMarketplaces": {
-    "bmad": { "source": { "source": "github", "repo": "bmad-code-org/bmad-plugins" } }
+    "bmad": { "source": { "source": "github", "repo": "bmad-code-org/bmad-plugins" } },
+    "codimersa": { "source": { "source": "github", "repo": "Codimersa/ia-plugins" } }
   },
   "enabledPlugins": {
+    "ai-flow@codimersa": true,
     "bmad-core-tools@bmad": true,
     "bmad-method@bmad": true,
     "superpowers@claude-plugins-official": true
@@ -71,7 +73,7 @@ So that everyone who opens the repo gets the same plugins, create or complete `.
 ```
 
 - Include `superpowers@...` only if `devTool` is `superpowers`.
-- If the `codimersa` marketplace is published in a git repo (check with `claude plugin marketplace list`), add it too, with `"ai-flow@codimersa": true`. If it only exists as a local folder, don't add it (that path doesn't exist on other machines) and flag it in the summary.
+- Always include the `codimersa` marketplace and `ai-flow@codimersa`, even if this machine has the marketplace as a local folder: the repo's settings are for the whole team. The repo is private, so each person needs read access to `Codimersa/ia-plugins`.
 
 Also offer to add the flow's GitHub check: copy `${CLAUDE_PLUGIN_ROOT}/references/ai-flow-checks.yml` to `.github/workflows/ai-flow-checks.yml` if it doesn't exist.
 
@@ -87,8 +89,9 @@ Check each one and report with a table (requirement, status, how to fix). Don't 
 | Spec Kit (if `devTool` = `spec-kit`) | `.specify/` exists and `speckit` commands are available (`/speckit.specify` or `/speckit-specify`). | `uv tool install specify-cli` and `specify init --here`, choosing Claude. |
 | Spec Kit constitution | If using Spec Kit, `.specify/memory/constitution.md` references the rules file instead of copying it. | Propose the change; don't rewrite the constitution without permission. |
 | GitHub CLI (devs) | `gh auth status` succeeds. | `brew install gh` and `gh auth login`. |
-| Git identity | `git config user.email` is the same account the person uses in Azure DevOps. | `git config user.email <work email>` in this repo. |
+| Git identity (devs) | `git config user.email` is the work email, so commits are attributed correctly. Work items are assigned with the MCP's signed-in account, not this email. | `git config user.email <work email>` in this repo. |
 | GitHub check | `.github/workflows/ai-flow-checks.yml` exists. | Step 4. |
+| Flow guard | Nothing to check: the plugin's hook blocks the agent from moving a story to `ready` or `closed` and from writing closing keywords before `AB#`. Mention it so nobody is surprised. | — |
 | Code graph (optional) | The `graph` path exists. | Generate it with Graphify. The flow works without it. |
 
 End by saying what is ready and what is missing, in a few lines.

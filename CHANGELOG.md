@@ -10,8 +10,17 @@ Each release updates the version in `plugins/ai-flow/.claude-plugin/plugin.json`
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-01
+
+### Added
+- Guard hook (`hooks/guard.mjs`): blocks the agent from moving a story to the `ready` or `closed` state and from writing closing keywords before `AB#<id>` in commits and PRs. Tasks can still be closed by the dev. Active only in repos with `.claude/ai-flow.json`.
+- `create-epic` checks Boards for an existing epic and stories before publishing, so a re-run continues instead of duplicating.
+
 ### Changed
-- READMEs: the marketplace repo is `codimersa/ia-plugins` on GitHub.
+- The bundled Azure DevOps MCP is pinned to `@azure-devops/mcp@2.11.1` and limited to the `core`, `work`, `work-items`, `wiki` and `search` domains.
+- `take-task` identifies the dev by the account signed in to the Azure DevOps MCP (WIQL `@Me`), not by `git config user.email`.
+- `setup` always declares the `codimersa` marketplace (`Codimersa/ia-plugins`) and `ai-flow@codimersa` in the repo's `.claude/settings.json`.
+- READMEs: the marketplace repo is `Codimersa/ia-plugins` on GitHub.
 
 ## [1.3.0] - 2026-12-01
 

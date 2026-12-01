@@ -78,6 +78,13 @@ Page link format, for the next steps: `https://dev.azure.com/<organization>/<pro
 
 With the Azure DevOps MCP, in the configured `project`:
 
+**First, check what already exists**, so a re-run never duplicates. Run `mcp__azure-devops__wit_query`, action `wiql`:
+`SELECT [System.Id] FROM WorkItems WHERE [System.TeamProject] = @project AND [System.Tags] CONTAINS 'ai-flow' AND [System.WorkItemType] = 'Epic' AND [System.State] <> 'Removed'`, then read the titles (`wit_work_item`, `get_batch`). If an epic with the same title exists (or the wiki index page from step 3 already lists work items), read its children and show the PO a table: each planned story → already exists (ID, state) or new. Then:
+
+- Create only what's missing, under the existing epic.
+- Never overwrite an existing story on your own. If its text changed, show the difference and update it only with the PO's "yes", and only while it's in the `draft` state; a story in `ready` or later is changed by the PO in Boards.
+- If the PO wants a separate new epic instead, they must say so explicitly.
+
 1. **Epic**: `mcp__azure-devops__wit_work_item_write`, action `create`, `workItemType` `Epic`. Fields: `System.Title`, and `System.Description` in `Markdown` format with the PRD summary and links to the wiki pages (or to the `_bmad-output/` files if there is no wiki), including the source idea page.
 2. **Features** (only if BMAD split the epic into features and the team's backlog shows Features): same as above, type `Feature`. Otherwise stories hang directly from the epic.
 3. **Stories**: for each one, `create` with the type in `workItemTypes.story` (`User Story` if missing) and these fields:
@@ -86,11 +93,13 @@ With the Azure DevOps MCP, in the configured `project`:
    - `Microsoft.VSTS.Common.AcceptanceCriteria` in `Markdown`, with the numbered list
    - `System.State` = the configured `draft` state
    - `System.Tags` = `bmad; ai-flow`
+
+   The epic and features get the same tags: the duplicate check above depends on them.
 4. **Hierarchy**: `mcp__azure-devops__wit_work_item_link_write`, action `link`, type `parent`, from each story to its feature or epic.
 5. **No Tasks here.** Tasks come from the dev's approved plan in `take-task`.
 6. **Dependencies**: if a story depends on another, link them with types `predecessor` and `successor`.
 
-If a call fails, don't retry in a loop. Report what was created and what wasn't, with IDs.
+If a call fails, don't retry in a loop. Report what was created and what wasn't, with IDs. Running this skill again continues from there: the check above finds what was already created.
 
 ## 5. Wrap up
 

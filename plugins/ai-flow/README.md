@@ -26,6 +26,8 @@ The plugin ships the Azure DevOps MCP for the `codimersa` organization; the firs
 - `.claude/ai-flow.local.json`: personal preference (`devTool`), not committed. Useful for comparing tools in the pilot.
 - `references/story-contract.md`: default story contract. The repo's version wins.
 - `references/engineering-rules-template.md`: starting point for the repo's engineering rules; the team fills in the `TODO`s.
+- `hooks/guard.mjs`: hook that blocks the agent from moving a story to `ready` or `closed` (Tasks are allowed) and from writing `Fixes AB#` in commits or PRs. Active only in repos with `.claude/ai-flow.json`.
+- `.claude-plugin/plugin.json` → `mcpServers`: the Azure DevOps MCP, pinned to a version and limited to the `core`, `work`, `work-items`, `wiki` and `search` domains. To upgrade it, change the version there and test the three skills.
 - `references/ai-flow-checks.yml`: GitHub Actions check that requires `AB#<id>` and blocks closing keywords.
 
 Azure Boards and GitHub setup: see `docs/azure-boards-github-setup.md` in this marketplace repo.
