@@ -10,6 +10,9 @@ Each release updates the version in `plugins/ai-flow/.claude-plugin/plugin.json`
 
 ## [Unreleased]
 
+### Added
+- Tests for the guard hook (`plugins/ai-flow/hooks/guard.test.mjs`, 23 cases): closing keywords in commits and PRs, guarded story and bug states, Tasks, unknown types, the type cache and the cases where the guard must stay out of the way. `npm test` now runs them with the CLI's tests.
+
 ## [1.6.0] - 2026-12-01
 
 ### Added

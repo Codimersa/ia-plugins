@@ -6,6 +6,6 @@
   "type": "module",
   "bin": { "codimersa-ia": "cli/codimersa-ia.mjs" },
   "files": ["cli", "plugins/ai-flow/references"],
-  "scripts": { "test": "node --test cli/*.test.mjs" },
+  "scripts": { "test": "node --test cli/*.test.mjs plugins/ai-flow/hooks/*.test.mjs" },
   "engines": { "node": ">=20" }
 }

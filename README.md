@@ -124,7 +124,7 @@ Luego reinicia Claude Code. Para ver la versión instalada: `/plugin`.
 
 - Cambios por PR, con revisión. Cada cambio se anota en [`CHANGELOG.md`](CHANGELOG.md) (primero bajo *Unreleased*).
 - Cada cambio sube la versión en `plugins/ai-flow/.claude-plugin/plugin.json`, en `.claude-plugin/marketplace.json` y en `package.json` (las tres iguales).
-- Valida antes de hacer merge: `claude plugin validate .` y `npm test` (pruebas del CLI).
+- Valida antes de hacer merge: `claude plugin validate .` y `npm test` (pruebas del CLI y del hook de protección).
 - Al publicar una versión: mueve *Unreleased* a la versión nueva en el CHANGELOG, haz commit y crea el tag `ai-flow-v<versión>`.
 - Las skills dependen de los nombres de los agentes de BMAD (`bmad-agent-po`, `bmad-agent-pm`, …) y de Superpowers. Probado con BMAD 7.1.0. Si actualizan BMAD, prueben `create-epic` antes de publicar.
 - El contenido del plugin (skills, plantillas) está en inglés; los agentes hablan con el usuario en su idioma.
