@@ -10,6 +10,11 @@ Each release updates the version in `plugins/ai-flow/.claude-plugin/plugin.json`
 
 ## [Unreleased]
 
+## [1.8.1] - 2026-12-02
+
+### Fixed
+- The guard judged an `update_batch` call as one item with no id, so closing several Tasks in one call was blocked with "type isn't known yet". Each entry is now checked against its own work item. Found in the first run against a real board.
+
 ## [1.8.0] - 2026-12-02
 
 The code graph (Graphify) goes from "use it if it's there" to concrete steps. Still optional: without `graphify` on the machine, the skills skip it.

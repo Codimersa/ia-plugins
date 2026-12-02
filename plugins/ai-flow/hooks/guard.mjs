@@ -204,17 +204,24 @@ if (/azure-devops__wit_work_item_write$/.test(tool)) {
   }
   if (guarded.size === 0) allow();
 
-  // Type: given on create, remembered from an earlier read otherwise.
-  const type = String(args.workItemType || readCache()[String(args.id)] || "").toLowerCase();
-  if (type === taskType) allow();
+  // One entry per work item the call touches: update_batch carries several, each with its own id.
+  const cache = readCache();
+  const targets = Array.isArray(args.batchUpdates) && args.batchUpdates.length
+    ? args.batchUpdates.map((u) => ({ id: u?.id, node: u }))
+    : [{ id: args.id, node: args }];
 
-  for (const value of statesWritten(args)) {
-    const key = guarded.get(value.toLowerCase());
-    if (!key) continue;
-    if (!type) {
-      block(`work item ${args.id ?? ""} would move to "${value}", but its type isn't known yet. Read it first (wit_work_item, action get) and retry: a Task is allowed, a story is not.`);
+  for (const { id, node } of targets) {
+    // Type: given on create, remembered from an earlier read otherwise.
+    const type = String(args.workItemType || cache[String(id)] || "").toLowerCase();
+    if (type === taskType) continue;
+    for (const value of statesWritten(node)) {
+      const key = guarded.get(value.toLowerCase());
+      if (!key) continue;
+      if (!type) {
+        block(`work item ${id ?? ""} would move to "${value}", but its type isn't known yet. Read it first (wit_work_item, action get) and retry: a Task is allowed, a story is not.`);
+      }
+      block(`the agent can't move a ${type} to "${value}" (the flow's \`${key}\` state). Only the PO does that, in Azure Boards. Tell the user to move it there.`);
     }
-    block(`the agent can't move a ${type} to "${value}" (the flow's \`${key}\` state). Only the PO does that, in Azure Boards. Tell the user to move it there.`);
   }
 }
 allow();

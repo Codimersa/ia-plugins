@@ -319,3 +319,41 @@ test("other gh pr commands aren't gated on tests", () => {
   assert.equal(bash("gh pr view 5 --json state").code, 0);
   assert.equal(bash('gh pr comment 5 --body "AB#1 ready"').code, 0);
 });
+
+// --- update_batch: each entry is judged by its own work item ---
+
+const batch = (...pairs) =>
+  pre(WRITE, { action: "update_batch", batchUpdates: pairs.map(([id, value]) => ({ id, op: "Replace", path: "/fields/System.State", value })) });
+
+test("a batch that closes known Tasks is allowed", () => {
+  sawItem(20, "Task");
+  sawItem(21, "Task");
+  assert.equal(batch([20, "Done"], [21, "Done"]).code, 0);
+});
+
+test("a batch is blocked by the one story in it, named by id", () => {
+  sawItem(20, "Task");
+  sawItem(10, "Product Backlog Item");
+  const r = batch([20, "Done"], [10, "Done"]);
+  assert.equal(r.code, 2);
+  assert.match(r.err, /Only the PO/);
+});
+
+test("a batch with an item it hasn't seen asks to read that item", () => {
+  sawItem(20, "Task");
+  const r = batch([20, "Done"], [77, "Done"]);
+  assert.equal(r.code, 2);
+  assert.match(r.err, /work item 77 .*Read it first/);
+});
+
+test("a batch that moves a story to pending acceptance and closes its Task is allowed", () => {
+  sawItem(20, "Task");
+  sawItem(10, "Product Backlog Item");
+  assert.equal(batch([20, "Done"], [10, "Ready for testing"]).code, 0);
+});
+
+test("remembers types from the escaped body an add_child or batch call returns", () => {
+  const body = JSON.stringify({ id: 60, rev: 1, fields: { "System.WorkItemType": "Task", "System.State": "To Do" } });
+  post(WRITE, { action: "add_child", parentId: 10, workItemType: "Task" }, [{ type: "text", text: JSON.stringify({ count: 1, value: [{ code: 200, body }] }) }]);
+  assert.equal(setState(60, "Done").code, 0);
+});
