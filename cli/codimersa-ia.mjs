@@ -263,6 +263,8 @@ export function buildConfig(a, { project, devTool }) {
   c.states = {};
   c.taskStates = {};
   c.wiki = { ...c.wiki, name: "" };
+  // The guard blocks `gh pr create` until this command has passed on the current code.
+  c.testCommand = a.commands.test || "";
   return c;
 }
 

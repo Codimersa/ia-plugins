@@ -1,7 +1,7 @@
 // Tests for guard.mjs. Each test runs the hook as Claude Code does: JSON on stdin, exit code out.
 import { test, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawnSync, execFileSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -197,4 +197,125 @@ test("allows the call when its own input can't be read", () => {
   assert.equal(run({}, { raw: "{ not json" }).code, 0);
   writeFileSync(join(repo, ".claude", "ai-flow.json"), "{ broken");
   assert.equal(bash('git commit -m "Fixes AB#1"').code, 0);
+});
+
+// --- the board didn't keep the state that was asked for ---
+
+const wrote = (id, asked, got) =>
+  post(WRITE, { action: "update", id, updates: [{ op: "replace", path: "/fields/System.State", value: asked }] },
+    JSON.stringify({ id, rev: 9, fields: { "System.WorkItemType": "Product Backlog Item", "System.State": got } }));
+
+test("says so when the board shows another state after a change", () => {
+  const r = wrote(10, "Ready for testing", "In Progress");
+  assert.equal(r.code, 2);
+  assert.match(r.err, /asked to move to "Ready for testing" but the board shows "In Progress"/);
+});
+
+test("stays quiet when the board kept the state, or the response doesn't show one", () => {
+  assert.equal(wrote(10, "Ready for testing", "ready for testing").code, 0);
+  const noState = post(WRITE, { action: "update", id: 10, updates: [{ path: "/fields/System.State", value: "In Progress" }] }, "ok");
+  assert.equal(noState.code, 0);
+});
+
+test("doesn't compare states on a write that changed none", () => {
+  const r = post(WRITE, { action: "update", id: 10, updates: [{ path: "/fields/System.Title", value: "x" }] },
+    JSON.stringify({ id: 10, rev: 2, fields: { "System.WorkItemType": "Task", "System.State": "To Do" } }));
+  assert.equal(r.code, 0);
+});
+
+// --- tests must pass on the current code before gh pr create ---
+
+const PR = 'gh pr create --base main --title "AB#1 x" --body "AB#1"';
+function gitRepo() {
+  const g = (...a) => execFileSync("git", a, { cwd: repo, stdio: "ignore" });
+  g("init", "-q", "-b", "main");
+  g("config", "user.email", "t@example.com");
+  g("config", "user.name", "t");
+  writeFileSync(join(repo, ".claude", "ai-flow.json"), JSON.stringify({ ...CONFIG, testCommand: "npm test" }));
+  writeFileSync(join(repo, "a.js"), "1\n");
+  g("add", "-A");
+  g("commit", "-q", "-m", "init");
+  return g;
+}
+const ran = (command, tool_response = { stdout: "ok", stderr: "", interrupted: false }) =>
+  post("Bash", { command }, tool_response);
+const failedRun = (command) =>
+  run({ hook_event_name: "PostToolUseFailure", tool_name: "Bash", tool_input: { command }, error: "Exit code 1" });
+
+test("blocks gh pr create until the test command has run", () => {
+  gitRepo();
+  const r = bash(PR);
+  assert.equal(r.code, 2);
+  assert.match(r.err, /run the tests before opening the pull request: `npm test`/);
+});
+
+test("allows gh pr create once the test command passed on this code", () => {
+  gitRepo();
+  ran("npm test");
+  assert.equal(bash(PR).code, 0);
+});
+
+test("committing the tested code keeps the pass; changing a file doesn't", () => {
+  const g = gitRepo();
+  writeFileSync(join(repo, "b.js"), "new\n");
+  ran("cd . && npm test 2>&1");
+  g("add", "-A");
+  g("commit", "-q", "-m", "AB#1 b");
+  assert.equal(bash(PR).code, 0, "same files, now committed");
+  writeFileSync(join(repo, "a.js"), "2\n");
+  const r = bash(PR);
+  assert.equal(r.code, 2);
+  assert.match(r.err, /files changed since `npm test` last passed/);
+});
+
+test("an untracked new file also counts as a change", () => {
+  gitRepo();
+  ran("npm test");
+  writeFileSync(join(repo, "c.js"), "x\n");
+  assert.equal(bash(PR).code, 2);
+});
+
+test("doesn't count a run whose exit code is masked, or another command", () => {
+  gitRepo();
+  for (const cmd of ["npm test || true", "npm test | tail -5", "npm test; echo done", "npm run lint", "echo npm tes"]) {
+    ran(cmd);
+    assert.equal(bash(PR).code, 2, cmd);
+  }
+});
+
+test("doesn't count an interrupted run", () => {
+  gitRepo();
+  ran("npm test", { stdout: "", stderr: "", interrupted: true });
+  assert.equal(bash(PR).code, 2);
+});
+
+test("a failed run cancels an earlier pass on the same code", () => {
+  gitRepo();
+  ran("npm test");
+  failedRun("npm test");
+  assert.equal(bash(PR).code, 2);
+});
+
+test("the test gate is off without testCommand, and outside a git repo", () => {
+  assert.equal(bash(PR).code, 0, "no testCommand");
+  writeFileSync(join(repo, ".claude", "ai-flow.json"), JSON.stringify({ ...CONFIG, testCommand: "npm test" }));
+  assert.equal(bash(PR).code, 0, "not a git repo");
+});
+
+test("the test gate leaves the dev's staging area alone", () => {
+  const g = gitRepo();
+  writeFileSync(join(repo, "staged.js"), "s\n");
+  g("add", "staged.js");
+  writeFileSync(join(repo, "unstaged.js"), "u\n");
+  ran("npm test");
+  bash(PR);
+  const status = execFileSync("git", ["status", "--porcelain"], { cwd: repo, encoding: "utf8" });
+  assert.match(status, /^A  staged\.js$/m);
+  assert.match(status, /^\?\? unstaged\.js$/m);
+});
+
+test("other gh pr commands aren't gated on tests", () => {
+  gitRepo();
+  assert.equal(bash("gh pr view 5 --json state").code, 0);
+  assert.equal(bash('gh pr comment 5 --body "AB#1 ready"').code, 0);
 });

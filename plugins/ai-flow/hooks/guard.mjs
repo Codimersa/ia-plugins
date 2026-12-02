@@ -12,8 +12,15 @@
 // of every work item the agent reads or creates, and PreToolUse looks it up. An item whose
 // type isn't known yet is treated as a story: read it first.
 //
+// It also checks two things a prompt can't guarantee:
+//   3. after a state change, that the board kept the state that was asked for (PostToolUse);
+//   4. if the repo sets `testCommand`, that it passed on the current code before `gh pr create`.
+//      PostToolUse records the working tree's hash when the command succeeds; PreToolUse
+//      compares it. Any change to a file after the tests means running them again.
+//
 // Exit code 2 blocks the tool call and shows stderr to the agent. Any error here allows the call.
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync, rmSync, existsSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { createHash } from "node:crypto";
@@ -63,6 +70,75 @@ const remember = (pairs) => {
   } catch {}
 };
 
+// Every value a call writes to System.State, whatever the shape:
+// {path: "/fields/System.State", value}, {name: "System.State", value}, {"System.State": value}
+const statesWritten = (root) => {
+  const found = [];
+  const isStateRef = (v) => typeof v === "string" && /(^|\/)System\.State$/i.test(v);
+  const walk = (node) => {
+    if (Array.isArray(node)) return node.forEach(walk);
+    if (!node || typeof node !== "object") return;
+    for (const [k, v] of Object.entries(node)) {
+      if (isStateRef(k) && typeof v === "string") found.push(v);
+    }
+    if (Object.values(node).some(isStateRef) && typeof node.value === "string") found.push(node.value);
+    Object.values(node).forEach(walk);
+  };
+  walk(root);
+  return found;
+};
+
+// --- test receipt: the working tree's hash when `testCommand` last passed ---
+const testCommand = typeof config.testCommand === "string" ? config.testCommand.trim().replace(/\s+/g, " ") : "";
+const receiptFile = cacheFile.replace(/\.json$/, ".tests.json");
+const git = (args, env) =>
+  execFileSync("git", args, { cwd: dir, env: { ...process.env, ...env }, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+// Hash of every tracked and untracked (not ignored) file as it is on disk, staged or not.
+// Uses a throwaway index, so the dev's staging area isn't touched. null = not a git repo.
+const treeHash = () => {
+  const tmp = cacheFile.replace(/\.json$/, `.${process.pid}.idx`);
+  try {
+    mkdirSync(cacheDir, { recursive: true });
+    const index = git(["rev-parse", "--path-format=absolute", "--git-path", "index"]);
+    if (existsSync(index)) copyFileSync(index, tmp);
+    git(["add", "-A"], { GIT_INDEX_FILE: tmp });
+    return git(["write-tree"], { GIT_INDEX_FILE: tmp });
+  } catch {
+    return null;
+  } finally {
+    rmSync(tmp, { force: true });
+  }
+};
+// The test command, run so that its exit code is the command's: no `;`, `|` or `||` to mask it.
+const runsTests = (cmd) => {
+  const c = cmd.trim().replace(/\s+/g, " ");
+  return testCommand !== "" && c.includes(testCommand) && !/[;|]/.test(c);
+};
+
+// --- PostToolUse on Bash: the test command passed, remember for which code ---
+if (input.hook_event_name === "PostToolUse" && tool === "Bash") {
+  const r = input.tool_response;
+  const code = r && typeof r === "object" ? r.exitCode ?? r.exit_code ?? r.returnCode ?? r.code : undefined;
+  const failed = (r && typeof r === "object" && (r.interrupted === true || r.is_error === true)) || (typeof code === "number" && code !== 0);
+  if (!failed && runsTests(String(args.command || ""))) {
+    const tree = treeHash();
+    if (tree) {
+      try {
+        writeFileSync(receiptFile, JSON.stringify({ tree, at: new Date().toISOString() }));
+      } catch {}
+    }
+  }
+  allow();
+}
+
+// --- PostToolUseFailure on Bash: the test command failed, so an earlier pass no longer counts ---
+if (input.hook_event_name === "PostToolUseFailure") {
+  if (tool === "Bash" && testCommand && String(args.command || "").replace(/\s+/g, " ").includes(testCommand)) {
+    rmSync(receiptFile, { force: true });
+  }
+  allow();
+}
+
 // --- PostToolUse: remember the type of the work items just read or created ---
 if (input.hook_event_name === "PostToolUse") {
   // The response is JSON, sometimes nested as an escaped string: flatten it to plain text.
@@ -78,8 +154,20 @@ if (input.hook_event_name === "PostToolUse") {
     if (type && id != null) pairs.push([id, type]);
   }
   remember(pairs);
+
+  // A single-item state change: the response is the item as the board left it.
+  if (/wit_work_item_write$/.test(tool) && args.id != null) {
+    const asked = statesWritten(args);
+    const got = [...text.matchAll(/"System\.State"\s*:\s*"([^"]+)"/g)].map((m) => m[1]);
+    if (asked.length === 1 && got.length > 0 && !got.some((g) => g.toLowerCase() === asked[0].toLowerCase())) {
+      block(`work item ${args.id} was asked to move to "${asked[0]}" but the board shows "${got[got.length - 1]}". Read it again (wit_work_item, action get) and tell the user: don't report this change as done.`);
+    }
+  }
   allow();
 }
+
+// Anything else that isn't PreToolUse (a failed tool call, for instance) is none of the guard's business.
+if (input.hook_event_name && input.hook_event_name !== "PreToolUse") allow();
 
 // --- PreToolUse: Bash ---
 if (tool === "Bash") {
@@ -88,6 +176,21 @@ if (tool === "Bash") {
   const closing = /\b(fix|fixes|fixed|close|closes|closed|resolve|resolves|resolved)[\s:]+AB#\d+/i;
   if (writesToGit && closing.test(cmd)) {
     block("remove the closing keyword before AB#<id> (write only `AB#<id>`). The merge must not close the story; only the PO closes it.");
+  }
+  if (testCommand && /\bgh\s+pr\s+create\b/.test(cmd)) {
+    const tree = treeHash();
+    if (tree) {
+      let receipt = null;
+      try {
+        receipt = JSON.parse(readFileSync(receiptFile, "utf8"));
+      } catch {}
+      if (!receipt) {
+        block(`run the tests before opening the pull request: \`${testCommand}\`, on its own (no \`;\`, pipes or \`|| true\`), and open the PR only if it passes.`);
+      }
+      if (receipt.tree !== tree) {
+        block(`files changed since \`${testCommand}\` last passed (${receipt.at}). Run it again, on its own, and open the PR only if it passes.`);
+      }
+    }
   }
   allow();
 }
@@ -105,22 +208,7 @@ if (/azure-devops__wit_work_item_write$/.test(tool)) {
   const type = String(args.workItemType || readCache()[String(args.id)] || "").toLowerCase();
   if (type === taskType) allow();
 
-  // Collect every value written to System.State, whatever the shape:
-  // {path: "/fields/System.State", value}, {name: "System.State", value}, {"System.State": value}
-  const found = [];
-  const isStateRef = (v) => typeof v === "string" && /(^|\/)System\.State$/i.test(v);
-  const walk = (node) => {
-    if (Array.isArray(node)) return node.forEach(walk);
-    if (!node || typeof node !== "object") return;
-    for (const [k, v] of Object.entries(node)) {
-      if (isStateRef(k) && typeof v === "string") found.push(v);
-    }
-    if (Object.values(node).some(isStateRef) && typeof node.value === "string") found.push(node.value);
-    Object.values(node).forEach(walk);
-  };
-  walk(args);
-
-  for (const value of found) {
+  for (const value of statesWritten(args)) {
     const key = guarded.get(value.toLowerCase());
     if (!key) continue;
     if (!type) {

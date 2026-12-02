@@ -10,8 +10,15 @@ Each release updates the version in `plugins/ai-flow/.claude-plugin/plugin.json`
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-02
+
+Three ideas taken from similar plugins (dev-process-toolkit, linear-forge). Works with the existing config; the test gate stays off until a repo sets `testCommand`.
+
 ### Added
-- Tests for the guard hook (`plugins/ai-flow/hooks/guard.test.mjs`, 23 cases): closing keywords in commits and PRs, guarded story and bug states, Tasks, unknown types, the type cache and the cases where the guard must stay out of the way. `npm test` now runs them with the CLI's tests.
+- **Test gate before the pull request.** New optional `testCommand` in `.claude/ai-flow.json`. With it set, the guard blocks `gh pr create` until that command has passed on the current code: it records a hash of the working tree when the command succeeds and compares it when the PR is opened. A changed or new file, a failed run, an interrupted run or a run with its exit code masked (`;`, a pipe, `|| true`) doesn't count. `/ai-flow:setup` asks for the command; the CLI fills it in with the one it detects.
+- **Board writes are checked.** After a state change, the guard compares the state the board returns with the one that was asked for and tells the agent when they differ. The skills now read every item back after changing or creating it (`take-task`, `sync`, `create-epic`), and look for an item before re-creating it after a failed or timed-out call.
+- **Work outside the story** (`take-task`): what the dev finds that the story doesn't cover becomes a new work item in the draft state, tagged `ai-flow; follow-up`, related to the story and listed in the PR. Created only with the dev's yes; the PO decides when it's done.
+- Tests for the guard hook (`plugins/ai-flow/hooks/guard.test.mjs`, 36 cases): closing keywords in commits and PRs, guarded story and bug states, Tasks, unknown types, the type cache and the cases where the guard must stay out of the way. `npm test` now runs them with the CLI's tests.
 
 ## [1.6.0] - 2026-12-01
 

@@ -31,5 +31,6 @@
   "contract": "docs/flow/story-contract.md",
   "rules": "docs/flow/engineering-rules.md",
   "graph": "graphify-out/",
-  "branchPattern": "feature/AB{id}-{slug}"
+  "branchPattern": "feature/AB{id}-{slug}",
+  "testCommand": ""
 }

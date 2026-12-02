@@ -16,7 +16,10 @@ Talk to the user in their language (the team works in Spanish).
 - **The merge doesn't close the story.** Never move the work item to the `closed` state; only the PO does that.
 - **Boards references:** in commits and PRs write only `AB#<id>`. Never `Fixes AB#`, `Fixed AB#` or `Fix AB#`: the Azure Boards GitHub app would try to close the story. The repo's GitHub check rejects them.
 - The repo's engineering rules (the `rules` path) override any habit of the tool.
-- The plugin's guard hook enforces the two rules above: it blocks moving a story to `ready` or `closed` and closing keywords before `AB#`. If it blocks a call, don't look for a way around it: tell the dev.
+- The plugin's guard hook enforces the two rules above: it blocks moving a story to `ready` or `closed` and closing keywords before `AB#`. If the repo sets `testCommand`, it also blocks `gh pr create` until that command has passed on the current code. If it blocks a call, don't look for a way around it: tell the dev.
+- **Stay inside the story.** Work that isn't needed for its acceptance criteria becomes a new work item for the PO (see "work outside the story"), not extra commits.
+
+**Verify every write to Boards.** After each `wit_work_item_write` call that changes a state or an assignee, or creates an item, read the item back (`wit_work_item`, action `get`) and compare: the state, the assignee and the parent must be what you asked for. A call that returns without an error isn't proof: a board rule or another person's change can undo it. If it doesn't match, try once more with the fresh `/rev`; if it still doesn't match, stop and tell the dev what the board shows. The plugin's guard also checks state changes and tells you when the board kept another state. If a `create` call fails or times out, query for the item (same title, same parent) before creating it again: it may exist.
 
 ## 0. Prepare
 
@@ -114,6 +117,17 @@ If `createTasks` is `true`, after the plan approval create the child Tasks (`wor
 - When resuming, read the story's existing child Tasks (`get_batch`) and reuse them instead of creating new ones; reading them also lets the plugin's guard know they are Tasks, so it allows closing them.
 - Tasks are the dev's to close; the story is the PO's.
 
+### Either way: work outside the story
+
+While implementing you may find something the story doesn't cover: another bug, a missing case the criteria don't mention, a refactor that would help, a dependency to upgrade. Don't do it in this branch.
+
+1. Tell the dev what you found and why it's outside the story. If the story can't be finished without it, it isn't a follow-up: it's a blocker (next section).
+2. With the dev's "yes", create a work item with `mcp__azure-devops__wit_work_item_write`, action `create`: type `workItemTypes.bug` if something that worked is broken (and bugs are configured), otherwise `workItemTypes.story`. Fields: `System.Title`; `System.Description` in `Markdown` with what you found, where (file and line) and how you noticed it, written for the PO; `System.State` = `draft`; `System.Tags` = `ai-flow; follow-up`. Never `ready`: the PO decides if and when it's done.
+3. Link it to the current story with `mcp__azure-devops__wit_work_item_link_write`, action `link`, type `related`.
+4. List it in the PR description under "Follow-ups" (`AB#<new id>`, one line each).
+
+Before creating it, check it isn't already there: `wit_query`, action `wiql`, for items tagged `follow-up` related to this story.
+
 ### Either way: if you get blocked
 
 If something outside the code stops the work (a PO answer, access, another team), and the config has a `blocked` state: propose a comment explaining the blocker and who must act, post it only if the dev approves, move the story to `blocked` and stop. Running this skill again with the same ID resumes it.
@@ -124,13 +138,14 @@ For each criterion, keep the output of the failing test (RED) before implementin
 
 ## 5. Open the pull request
 
-1. Run locally the tests and checks required by the rules file. Never open the PR with failing tests.
+1. Run locally the tests and checks required by the rules file. Never open the PR with failing tests. If `testCommand` is set in `.claude/ai-flow.json`, run exactly that command, on its own (no `|| true`, no pipes), after your last change: the guard records that it passed for this exact code and blocks `gh pr create` otherwise. If you change a file afterwards, run it again.
 2. Title: `AB#<id> <story title>`.
 3. Description:
    - Link to the work item.
    - Table of acceptance criteria → tests that cover them. **Bug:** the root cause in one or two sentences, and the test that reproduces it.
    - TDD evidence: for each criterion, the test name and an excerpt of its initial failure.
    - Migrations: which ones, or "none".
+   - Follow-ups: the work items created for work outside the story, or leave the section out.
    - No `Fix` / `Fixes` / `Fixed` next to `AB#`.
    - At the end, this checklist, so the step after the merge isn't forgotten:
      ```markdown

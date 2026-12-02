@@ -117,6 +117,8 @@ Luego reinicia Claude Code. Para ver la versión instalada: `/plugin`.
 | "El estado X no existe" al mover una historia | El tablero no tiene los estados del flujo o cambiaron de nombre. Corre `/ai-flow:setup` para volver a detectarlos. |
 | Boards rechaza pasar a To-Do o Done | Es intencional: solo el grupo `Product Owners` puede. |
 | Claude dice "ai-flow guard: …" y no hace el cambio | Es intencional: el plugin no deja que el agente pase una historia a To-Do o Done, ni que escriba `Fixes AB#`. El PO mueve la historia en Boards. |
+| Claude dice "ai-flow guard: run the tests before opening the pull request" | El repo define `testCommand` en `.claude/ai-flow.json` y las pruebas no han pasado sobre el código actual. Claude debe correr ese comando solo, sin `\|\| true` ni pipes. Si cambia un archivo después, hay que correrlo otra vez. |
+| Claude dice "ai-flow guard: … but the board shows …" | El tablero no aceptó el cambio de estado (una regla del proceso o alguien lo movió). Revisa el work item en Boards. |
 | El check `ai-flow-checks` falla en el PR | Falta `AB#<id>` en el título o descripción, o hay un `Fixes AB#` en el PR o en un commit. Usa solo `AB#<id>`. |
 | No aparece `/ai-flow:...` | Revisa que el plugin esté instalado y habilitado en `/plugin` y reinicia. |
 

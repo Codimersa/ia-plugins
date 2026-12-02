@@ -34,6 +34,7 @@ If `.claude/ai-flow.json` is missing, create it from the template. If it exists 
 6. **Wiki**: call `mcp__azure-devops__wiki`, action `list_wikis`, with the project. If there is a project wiki (`type` `projectWiki`), save its `name` in `wiki.name` and confirm `wiki.ideasPath` (`/Ideas`) and `wiki.epicsPath` (`/Epicas`). If there is none, leave `wiki.name` empty and say how to create it: *Overview → Wiki → Create project wiki* (the MCP can't create it). Without a wiki the flow still works; documents stay in `_bmad-output/`.
 7. **Dev tool**: `superpowers` or `spec-kit`.
 8. **Contract and rules**: if the `contract` file doesn't exist, offer to copy the default (`${CLAUDE_PLUGIN_ROOT}/references/story-contract.md`) to that path. If the `rules` file doesn't exist, offer to copy the template (`${CLAUDE_PLUGIN_ROOT}/references/engineering-rules-template.md`) to that path as a starting point. Don't fill it in: the team writes the rules (stack, architecture, tests, migrations). Until the `TODO` markers are gone, say in the summary that the rules are incomplete.
+9. **Test command** (`testCommand`): the one command that runs the repo's whole test suite and exits non-zero when a test fails (e.g. `npm test`, `uv run pytest`). Propose the one in the rules file's Commands table, or the one you can see in the repo (`package.json` scripts, `Makefile`, `pyproject.toml`), and confirm it with the user. With it set, the plugin's guard blocks `gh pr create` until that command has passed on the current code. Leave it empty if the repo has no tests yet, and say in the summary that the PR isn't gated on tests.
 
 Add `.claude/ai-flow.local.json` and `.claude/settings.local.json` to `.gitignore` if missing.
 
@@ -91,7 +92,8 @@ Check each one and report with a table (requirement, status, how to fix). Don't 
 | GitHub CLI (devs) | `gh auth status` succeeds. | `brew install gh` and `gh auth login`. |
 | Git identity (devs) | `git config user.email` is the work email, so commits are attributed correctly. Work items are assigned with the MCP's signed-in account, not this email. | `git config user.email <work email>` in this repo. |
 | GitHub check | `.github/workflows/ai-flow-checks.yml` exists. | Step 4. |
-| Flow guard | Nothing to check: the plugin's hook blocks the agent from moving a story to `ready` or `closed` and from writing closing keywords before `AB#`. Mention it so nobody is surprised. | — |
+| Flow guard | Nothing to check: the plugin's hook blocks the agent from moving a story to `ready` or `closed` and from writing closing keywords before `AB#`, and tells it when the board didn't keep a state change. Mention it so nobody is surprised. | — |
+| Test gate | `testCommand` in `.claude/ai-flow.json` isn't empty. | Step 2.9. Without it, nothing stops a PR opened with failing tests except the repo's own CI. |
 | Code graph (optional) | The `graph` path exists. | Generate it with Graphify. The flow works without it. |
 
 End by saying what is ready and what is missing, in a few lines.

@@ -113,6 +113,7 @@ test("the config leaves the board's states for /ai-flow:setup", () => {
   assert.equal(cfg.devTool, "spec-kit");
   assert.deepEqual(cfg.states, {});
   assert.equal(cfg.wiki.name, "");
+  assert.equal(cfg.testCommand, analyze(dir).commands.test || "");
 });
 
 test("parseArgs separates commands, value flags and switches", () => {

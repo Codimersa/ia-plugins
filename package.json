@@ -1,6 +1,6 @@
 {
   "name": "@codimersa/ia-plugins",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "private": true,
   "description": "Codimersa's Claude Code plugins and the codimersa-ia CLI that sets up a repo for the ai-flow plugin.",
   "type": "module",

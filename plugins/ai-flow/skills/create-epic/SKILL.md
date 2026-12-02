@@ -99,7 +99,9 @@ With the Azure DevOps MCP, in the configured `project`:
 5. **No Tasks here.** Tasks come from the dev's approved plan in `take-task`.
 6. **Dependencies**: if a story depends on another, link them with types `predecessor` and `successor`.
 
-If a call fails, don't retry in a loop. Report what was created and what wasn't, with IDs. Running this skill again continues from there: the check above finds what was already created.
+After creating everything, read the items back (`wit_work_item`, action `get_batch`) and check each one: the state is `draft`, the parent is the right feature or epic, and the acceptance criteria field isn't empty. Fix what doesn't match, once; report what still doesn't.
+
+If a call fails or times out, don't retry in a loop, and query for the item (same title, same parent) before creating it again: it may exist. Report what was created and what wasn't, with IDs. Running this skill again continues from there: the check above finds what was already created.
 
 ## 5. Wrap up
 

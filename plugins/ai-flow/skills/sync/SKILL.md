@@ -61,7 +61,8 @@ For each confirmed item:
 
 1. Read its child Tasks (`get_batch`) and move the ones still open to `taskStates.done`: their work is in the merged PR. If a Task clearly isn't in the PR (the dev says so), leave it open and don't move the story.
 2. Move the item to `pendingAcceptance` with `mcp__azure-devops__wit_work_item_write`, action `update`: a `test` of `/rev` with the revision you read, then `replace` `/fields/System.State`. If the `/rev` test fails, someone changed it meanwhile: skip it and say so.
-3. Add a comment for the PO with `mcp__azure-devops__wit_work_item_comment_write`: the merged PR link, what was delivered (from the PR description), where to test it and the acceptance criteria to validate.
+3. Read the item back (`wit_work_item`, action `get`) and check its state is `pendingAcceptance`. A call without an error isn't proof: a board rule can undo it. If it isn't, report it under "failed" with the state the board shows, and don't post the comment.
+4. Add a comment for the PO with `mcp__azure-devops__wit_work_item_comment_write`: the merged PR link, what was delivered (from the PR description), where to test it and the acceptance criteria to validate.
 
 If a call fails, don't retry in a loop. Continue with the next item.
 
