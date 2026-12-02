@@ -1,6 +1,6 @@
 {
   "name": "ai-flow",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "AI-assisted delivery flow: create epics with BMAD and publish them to Azure Boards; take a work item and implement it with TDD using Superpowers or Spec Kit.",
   "author": {
     "name": "Codimersa"

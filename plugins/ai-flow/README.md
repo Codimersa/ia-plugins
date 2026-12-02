@@ -39,6 +39,7 @@ It can't read Azure Boards, so it leaves the project's states for `/ai-flow:setu
 - `hooks/guard.mjs`: hook that blocks the agent from moving a story to `ready` or `closed` (Tasks are allowed) and from writing `Fixes AB#` in commits or PRs, and tells it when the board didn't keep a state change. Active only in repos with `.claude/ai-flow.json`. Tests: `hooks/guard.test.mjs`.
 - `testCommand` in `.claude/ai-flow.json`: the command that runs the whole test suite. With it set, the guard blocks `gh pr create` until it has passed on the current code (any file change after the run means running it again). Empty = no gate.
 - `.claude-plugin/plugin.json` → `mcpServers`: the Azure DevOps MCP, pinned to a version and limited to the `core`, `work`, `work-items`, `wiki` and `search` domains. To upgrade it, change the version there and test the three skills.
+- `graph` in `.claude/ai-flow.json` (default `graphify-out/`): the code graph built with [Graphify](https://pypi.org/project/graphifyy/) (`uv tool install graphifyy`). Optional. When `graphify` is installed, `take-task` and `create-epic` update it and query it before planning; it's local to each dev and not committed.
 - `references/ai-flow-checks.yml`: GitHub Actions check that requires `AB#<id>` and blocks closing keywords.
 
 Azure Boards and GitHub setup: see `docs/azure-boards-github-setup.md` in this marketplace repo.

@@ -78,6 +78,20 @@ So that everyone who opens the repo gets the same plugins, create or complete `.
 
 Also offer to add the flow's GitHub check: copy `${CLAUDE_PLUGIN_ROOT}/references/ai-flow-checks.yml` to `.github/workflows/ai-flow-checks.yml` if it doesn't exist.
 
+## 4b. Code graph (optional)
+
+The flow can use a graph of the repo's code, built with Graphify, so planning starts from the real modules and their callers. Skip this step if the repo has no code yet.
+
+- **Graphify isn't installed** (`command -v graphify` fails): say it's optional and how to get it (`uv tool install graphifyy`, each dev on their machine). Don't install it yourself.
+- **Installed, no graph** (`<graph>/graph.json` missing): offer to build it with `graphify extract . --code-only`. It parses the code locally: no API key, nothing leaves the machine, seconds to a couple of minutes. Report the nodes and files it found.
+- **Installed, graph exists**: run `graphify update .`.
+
+Then:
+
+1. Make sure `graphify-out/` is in `.gitignore`. The graph is each dev's local copy, rebuilt from the code in seconds; committing it only produces merge conflicts.
+2. Don't run `graphify claude install` or `graphify hook install`: they add a section to `CLAUDE.md` and hooks of their own. This flow calls Graphify explicitly from its skills. If the team wants them anyway, that's their decision.
+3. If the `graph` key in `.claude/ai-flow.json` points somewhere else, keep it; the default is `graphify-out/`.
+
 ## 5. Check requirements
 
 Check each one and report with a table (requirement, status, how to fix). Don't install anything unless the user asks.
@@ -94,6 +108,6 @@ Check each one and report with a table (requirement, status, how to fix). Don't 
 | GitHub check | `.github/workflows/ai-flow-checks.yml` exists. | Step 4. |
 | Flow guard | Nothing to check: the plugin's hook blocks the agent from moving a story to `ready` or `closed` and from writing closing keywords before `AB#`, and tells it when the board didn't keep a state change. Mention it so nobody is surprised. | — |
 | Test gate | `testCommand` in `.claude/ai-flow.json` isn't empty. | Step 2.9. Without it, nothing stops a PR opened with failing tests except the repo's own CI. |
-| Code graph (optional) | The `graph` path exists. | Generate it with Graphify. The flow works without it. |
+| Code graph (optional) | `command -v graphify` succeeds and `<graph>/graph.json` exists. | Step 4b. The flow works without it; with it, `take-task` and `create-epic` look up which modules, callers and tests a story touches before planning. |
 
 End by saying what is ready and what is missing, in a few lines.

@@ -10,6 +10,18 @@ Each release updates the version in `plugins/ai-flow/.claude-plugin/plugin.json`
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-02
+
+The code graph (Graphify) goes from "use it if it's there" to concrete steps. Still optional: without `graphify` on the machine, the skills skip it.
+
+### Changed
+- **`take-task`**: before planning, updates the graph for the branch (`graphify update .`, or `graphify extract . --code-only` the first time) and asks it what the story touches (`graphify query`, `affected`, `explain`), keeping a map of files, callers and tests for the plan. Before the PR, checks the callers of what changed (`graphify affected`) and flags the ones without a test.
+- **`create-epic`**: gives the architect and the PO agent the repo's central modules (`graphify god-nodes`) and the code the epic would touch, so the design names real modules and stories that touch the same one are marked as dependent.
+- **`setup`**: new step 4b offers to build the graph (local, no API key), keeps `graphify-out/` out of git and says how to install Graphify when it's missing. It doesn't run `graphify claude install` or `graphify hook install`.
+- **CLI**: adds `graphify-out/` to `.gitignore`.
+
+The graph is each dev's local copy, rebuilt from the code in seconds; it isn't committed. Checked against Graphify 0.9.108.
+
 ## [1.7.0] - 2026-12-02
 
 Three ideas taken from similar plugins (dev-process-toolkit, linear-forge). Works with the existing config; the test gate stays off until a repo sets `testCommand`.

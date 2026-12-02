@@ -40,7 +40,12 @@ Invoke the BMAD agents as skills, in this order. Use the exact name shown in you
 | Architecture | `bmad-agent-architect` (Winston) | When there are shared technical decisions. In existing code, before slicing into stories. Ask him to link the repo's existing ADRs instead of restating them. | Tech lead |
 | Epic and stories | `bmad-agent-po` (Sofia) | Always. Ask her to write each story with the contract's sections and criteria. | PO |
 
-If the code graph exists (the `graph` path), give its location to the architect and the PO as context.
+**Code graph** (optional; skip it silently if `command -v graphify` fails or the repo has no code yet). Before the architecture stage, run it yourself; the PO doesn't need to know the commands:
+
+1. `graphify update .` if `<graph>/graph.json` exists (the `graph` path), otherwise `graphify extract . --code-only`. It reads only the code on this machine.
+2. `graphify god-nodes --top 15` (the modules everything depends on) and `graphify query "<the epic's key terms>" --budget 2000` (the code the epic would touch).
+
+Give both outputs to the architect, so the design names the real modules and says which ones change, and to the PO agent, so each story's "Notes for the dev" can point to the area of the code and stories that touch the same module are marked as dependent. It's a map made from the syntax tree, not a full description: the architect confirms in the code what matters.
 
 After each stage, show a short summary and the file path in `_bmad-output/`, and ask for approval. If changes are requested, go back to the same agent.
 

@@ -69,7 +69,10 @@ Check the story against the contract: testable acceptance criteria, scope, desig
 
 1. Assign it and move it to `inProgress` with `mcp__azure-devops__wit_work_item_write`, action `update`. First a `test` of `/rev` with the revision you read; then `replace` `/fields/System.AssignedTo` with your account (step 1) and `replace` `/fields/System.State` with the `inProgress` state. Then run the "assigned to you?" query: if it returns nothing, the item went to another account; say so, undo the assignment and stop.
 2. Create the branch from an up-to-date `baseBranch`, using `branchPattern` (e.g. `feature/AB123-short-title`; for a Bug, replace a leading `feature/` with `fix/`). Including `AB<id>` in the branch name lets the Azure Boards app link it.
-3. If the code graph exists (the `graph` path), query it for the modules, dependencies and tests the story touches **before** planning.
+3. **Code graph** (optional; skip it silently if `command -v graphify` fails): look up what the story touches **before** planning.
+   1. Bring the graph up to date with the branch: `graphify update .` if `<graph>/graph.json` exists, otherwise `graphify extract . --code-only`. Both read only the code on this machine (no API key, nothing is sent anywhere) and take seconds. If the command fails, say so in one line and go on without the graph.
+   2. Ask it about the story: `graphify query "<title and the key terms of the criteria>" --budget 1500`. For each function, class or file the story or the answer names: `graphify affected "<name>"` (who calls or imports it, tests included) and, if you need its neighbors, `graphify explain "<name>"`. Exit code 4 means no node has that name: try the name as it's written in the code, once, and move on. Exit code 3 lists the candidates: pick one.
+   3. Keep a short map for the plan: files to change, callers that could break, and the tests that already cover them. The graph comes from the syntax tree, so it misses dynamic calls and anything wired by configuration: it tells you where to look, not what's true. Read the files before relying on it.
 
 ## 4. Plan and implement
 
@@ -138,9 +141,10 @@ For each criterion, keep the output of the failing test (RED) before implementin
 
 ## 5. Open the pull request
 
-1. Run locally the tests and checks required by the rules file. Never open the PR with failing tests. If `testCommand` is set in `.claude/ai-flow.json`, run exactly that command, on its own (no `|| true`, no pipes), after your last change: the guard records that it passed for this exact code and blocks `gh pr create` otherwise. If you change a file afterwards, run it again.
-2. Title: `AB#<id> <story title>`.
-3. Description:
+1. If you used the code graph in step 3: run `graphify update .` and then `graphify affected "<name>"` for each function or class whose behavior or signature you changed. A caller with no test in this PR and none in the existing suite is a risk: cover it or name it in the PR description.
+2. Run locally the tests and checks required by the rules file. Never open the PR with failing tests. If `testCommand` is set in `.claude/ai-flow.json`, run exactly that command, on its own (no `|| true`, no pipes), after your last change: the guard records that it passed for this exact code and blocks `gh pr create` otherwise. If you change a file afterwards, run it again.
+3. Title: `AB#<id> <story title>`.
+4. Description:
    - Link to the work item.
    - Table of acceptance criteria → tests that cover them. **Bug:** the root cause in one or two sentences, and the test that reproduces it.
    - TDD evidence: for each criterion, the test name and an excerpt of its initial failure.
@@ -152,8 +156,8 @@ For each criterion, keep the output of the failing test (RED) before implementin
      ## After the merge
      - [ ] Run `/ai-flow:sync` in Claude Code: it moves AB#<id> to <pendingAcceptance state> and notifies the PO.
      ```
-4. Create it with `gh pr create --base <baseBranch>`. The Azure Boards GitHub app links the PR to the work item from `AB#<id>`.
-5. Add a comment on the work item with the PR link.
+5. Create it with `gh pr create --base <baseBranch>`. The Azure Boards GitHub app links the PR to the work item from `AB#<id>`.
+6. Add a comment on the work item with the PR link.
 
 Tell the dev the PR needs a human review and that, once it's merged, they should run `/ai-flow:sync` (it moves every merged story of theirs at once) or this skill again with the same ID.
 

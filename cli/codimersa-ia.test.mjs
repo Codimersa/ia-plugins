@@ -100,7 +100,7 @@ test("plan never overwrites the team's files, but merges settings and .gitignore
   assert.equal(by["docs/flow/engineering-rules.md"].action, "skip");
   assert.equal(by[".claude/settings.json"].action, "update");
   assert.equal(JSON.parse(by[".claude/settings.json"].content).model, "x");
-  assert.equal(by[".gitignore"].content, "node_modules\n.claude/ai-flow.local.json\n.claude/settings.local.json\n_bmad-output/\n");
+  assert.equal(by[".gitignore"].content, "node_modules\n.claude/ai-flow.local.json\n.claude/settings.local.json\n_bmad-output/\ngraphify-out/\n");
   apply(dir, items);
   assert.equal(readFileSync(join(dir, "docs/flow/engineering-rules.md"), "utf8"), "ours");
   assert.ok(plan(dir, analyze(dir), { devTool: "superpowers" }).every((i) => i.action === "skip"), "a second run changes nothing");
