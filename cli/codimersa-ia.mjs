@@ -287,7 +287,7 @@ export function plan(dir, a, opts) {
   add(".github/workflows/ai-flow-checks.yml", read(join(REFS, "ai-flow-checks.yml")));
 
   const ignore = has(dir, ".gitignore") ? read(join(dir, ".gitignore")) : "";
-  const wanted = [".claude/ai-flow.local.json", ".claude/settings.local.json", "_bmad-output/", "graphify-out/"].filter((l) => !ignore.split("\n").includes(l));
+  const wanted = [".claude/ai-flow.local.json", ".claude/settings.local.json", "_bmad-output/", "graphify-out/", "docs/superpowers/", ".superpowers/"].filter((l) => !ignore.split("\n").includes(l));
   if (wanted.length) add(".gitignore", (ignore && !ignore.endsWith("\n") ? ignore + "\n" : ignore) + wanted.join("\n") + "\n", { merge: true });
 
   // Keep BMAD's own scripts out of the code graph: they would bury the repo's code.

@@ -133,9 +133,16 @@ const treeHash = () => {
   }
 };
 // The test command, run so that its exit code is the command's: no `;`, `|` or `||` to mask it.
+// The whole command must be the test command: after an optional `cd <dir> &&`, and with an optional
+// `2>&1`. A command that only mentions it (a commit message, an `echo`, a report written with `cat`)
+// is not a test run, and extra arguments may run only part of the suite.
 const runsTests = (cmd) => {
-  const c = cmd.trim().replace(/\s+/g, " ");
-  return testCommand !== "" && c.includes(testCommand) && !/[;|]/.test(c);
+  if (testCommand === "") return false;
+  const c = cmd
+    .trim()
+    .replace(/^cd\s+(?:"[^"]+"|'[^']+'|[^\s;&|]+)\s*&&\s*/, "")
+    .replace(/\s+/g, " ");
+  return c === testCommand || c === `${testCommand} 2>&1`;
 };
 
 // --- PostToolUse on Bash: the test command passed, remember for which code ---

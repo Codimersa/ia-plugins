@@ -36,7 +36,7 @@ If `.claude/ai-flow.json` is missing, create it from the template. If it exists 
 8. **Contract and rules**: if the `contract` file doesn't exist, offer to copy the default (`${CLAUDE_PLUGIN_ROOT}/references/story-contract.md`) to that path. If the `rules` file doesn't exist, offer to copy the template (`${CLAUDE_PLUGIN_ROOT}/references/engineering-rules-template.md`) to that path as a starting point. Don't fill it in: the team writes the rules (stack, architecture, tests, migrations). Until the `TODO` markers are gone, say in the summary that the rules are incomplete.
 9. **Test command** (`testCommand`): the one command that runs the repo's whole test suite and exits non-zero when a test fails (e.g. `npm test`, `uv run pytest`). Propose the one in the rules file's Commands table, or the one you can see in the repo (`package.json` scripts, `Makefile`, `pyproject.toml`), and confirm it with the user. With it set, the plugin's guard blocks `gh pr create` until that command has passed on the current code. Leave it empty if the repo has no tests yet, and say in the summary that the PR isn't gated on tests.
 
-Add `.claude/ai-flow.local.json` and `.claude/settings.local.json` to `.gitignore` if missing.
+Add `.claude/ai-flow.local.json` and `.claude/settings.local.json` to `.gitignore` if missing. If the dev tool is `superpowers`, add `docs/superpowers/` and `.superpowers/` too: plans and execution notes are each dev's working files, not part of the PR.
 
 ## 3. Initialize BMAD in the repo
 

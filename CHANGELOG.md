@@ -10,6 +10,17 @@ Each release updates the version in `plugins/ai-flow/.claude-plugin/plugin.json`
 
 ## [Unreleased]
 
+## [1.10.1] - 2026-12-03
+
+Fixes from the third end-to-end run (BMAD with its questions, Superpowers with a subagent per task).
+
+### Fixed
+- Guard: a command that only mentioned the test command (a commit message, an `echo`, a report written with `cat`) was recorded as a passing test run and opened the gate on `gh pr create`. Now only the test command itself counts, optionally after `cd <dir> &&` and with `2>&1`.
+
+### Changed
+- `take-task`: board moves of Tasks go to a small subagent that answers with the states it read back, because each write returns the whole work item; the Superpowers plan and workspace stay out of the PR; subagents are told to invoke `test-driven-development` and report the real failing output; each commit carries the `Co-Authored-By` of the model that wrote it; the test command is run from the repo's root (`cd <repo> && <testCommand>` when the session's folder may differ).
+- `setup` and the `codimersa-ia` CLI add `docs/superpowers/` and `.superpowers/` to `.gitignore`.
+
 ## [1.10.0] - 2026-12-03
 
 The bundled Azure DevOps MCP runs on Windows and Linux, not only macOS. Run for real on macOS only; Windows and Linux are covered by unit tests of the launcher.

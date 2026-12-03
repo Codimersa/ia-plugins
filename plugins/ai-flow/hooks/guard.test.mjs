@@ -283,6 +283,26 @@ test("doesn't count a run whose exit code is masked, or another command", () => 
   }
 });
 
+test("doesn't count a command that only mentions the test command", () => {
+  gitRepo();
+  for (const cmd of [
+    'git commit -m "AB#1 make npm test pass"',
+    'echo "npm test"',
+    "cat > report.md <<'EOF'\nRan npm test: 3 pass\nEOF",
+    "npm test -- --test-name-pattern=AC1",
+    "cd src && npm test && echo ok",
+  ]) {
+    ran(cmd);
+    assert.equal(bash(PR).code, 2, cmd);
+  }
+});
+
+test("counts the test command with its errors sent to the output", () => {
+  gitRepo();
+  ran("npm test 2>&1");
+  assert.equal(bash(PR).code, 0);
+});
+
 test("doesn't count an interrupted run", () => {
   gitRepo();
   ran("npm test", { stdout: "", stderr: "", interrupted: true });

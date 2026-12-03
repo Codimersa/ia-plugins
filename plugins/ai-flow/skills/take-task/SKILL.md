@@ -85,9 +85,9 @@ The input for the tool is always the same: title, context, scope, numbered accep
 Use the Superpowers skills by name (they may have a prefix, e.g. `superpowers:writing-plans`):
 
 1. `using-git-worktrees`: optional, if the dev wants an isolated workspace.
-2. `writing-plans`: the plan must have at least one task per acceptance criterion, and each task starts with its test.
+2. `writing-plans`: the plan must have at least one task per acceptance criterion, and each task starts with its test. The plan file (`docs/superpowers/plans/`) and the execution workspace (`.superpowers/`) are the dev's working notes: they stay out of the commits and the PR. If `git status` shows either folder as untracked, add it to `.gitignore` (the `setup` skill does this).
 3. **Plan approval:** show it and wait for a "yes". Then create the Tasks (see below).
-4. `subagent-driven-development` (default) or `executing-plans` if the dev prefers inline. Use `test-driven-development` in every task.
+4. `subagent-driven-development` (default) or `executing-plans` if the dev prefers inline. Use `test-driven-development` in every task; when a subagent implements the task, tell it in its brief to invoke that skill and to report the failing output it saw, which can differ from what the plan predicted. The PR quotes the failure that really happened.
 5. `requesting-code-review` when the tasks are done, and `verification-before-completion` before declaring it ready.
 6. `finishing-a-development-branch`: choose the option to open a pull request; never merge directly.
 
@@ -123,6 +123,7 @@ If `createTasks` is `true`, after the plan approval create the child Tasks (`wor
   - If you can delegate to a subagent, hand it these batches and ask for one line per Task back: the long responses then stay out of your context.
 - To verify a batch, read the Tasks back with `get_batch` and `fields` `["System.State", "System.AssignedTo"]`: asking for those fields only keeps the answer short.
 - When resuming, read the story's existing child Tasks (`get_batch`) and reuse them instead of creating new ones; reading them also lets the plugin's guard know they are Tasks, so it allows closing them.
+- A write to Boards answers with the whole work item, several thousand tokens for two Tasks. When subagents are available, hand each move to a small, cheap one: give it the IDs and the states to set in one `update_batch` call, ask it to read them back with `get_batch` (fields `System.State` and `System.WorkItemType` only) and to answer with one line per item. Closing one Task and starting the next go in the same call.
 - Tasks are the dev's to close; the story is the PO's.
 
 ### Either way: work outside the story
@@ -142,12 +143,12 @@ If something outside the code stops the work (a PO answer, access, another team)
 
 ### Either way: TDD with evidence
 
-For each criterion, keep the output of the failing test (RED) before implementing it: you need it for the PR. Make small commits with the message `AB#<id> <what it does>`.
+For each criterion, keep the output of the failing test (RED) before implementing it: you need it for the PR. Make small commits with the message `AB#<id> <what it does>`. Each commit ends with the `Co-Authored-By` line of the model that wrote it: a commit made by a subagent carries that subagent's model, not the session's.
 
 ## 5. Open the pull request
 
 1. If you used the code graph in step 3: run `graphify update .` and then `graphify affected "<name>"` for each function or class whose behavior or signature you changed. A caller with no test in this PR and none in the existing suite is a risk: cover it or name it in the PR description.
-2. Run locally the tests and checks required by the rules file. Never open the PR with failing tests. If `testCommand` is set in `.claude/ai-flow.json`, run exactly that command, on its own (no `|| true`, no pipes), after your last change: the guard records that it passed for this exact code and blocks `gh pr create` otherwise. If you change a file afterwards, run it again.
+2. Run locally the tests and checks required by the rules file. Never open the PR with failing tests. If `testCommand` is set in `.claude/ai-flow.json`, run exactly that command, on its own (no `|| true`, no pipes), after your last change: the guard records that it passed for this exact code and blocks `gh pr create` otherwise. If you change a file afterwards, run it again. Run it from the repo's root: if the session's folder may be another one (an earlier `cd`, a session opened in a parent folder), write it as `cd <repo> && <testCommand>`. The guard counts only that exact form, with nothing else in the command; a run inside a subagent that pipes the output (`| tail`) doesn't count, so run it yourself before the PR.
 3. Title: `AB#<id> <story title>`.
 4. Description:
    - Link to the work item.
