@@ -89,8 +89,9 @@ The flow can use a graph of the repo's code, built with Graphify, so planning st
 Then:
 
 1. Make sure `graphify-out/` is in `.gitignore`. The graph is each dev's local copy, rebuilt from the code in seconds; committing it only produces merge conflicts.
-2. Don't run `graphify claude install` or `graphify hook install`: they add a section to `CLAUDE.md` and hooks of their own. This flow calls Graphify explicitly from its skills. If the team wants them anyway, that's their decision.
-3. If the `graph` key in `.claude/ai-flow.json` points somewhere else, keep it; the default is `graphify-out/`.
+2. Make sure `.graphifyignore` (same syntax as `.gitignore`) lists `_bmad/` and `_bmad-output/`, and add them before building the graph. Without it BMAD's own scripts end up in the graph and bury the repo's code: a query about the story returns BMAD internals. This file is committed.
+3. Don't run `graphify claude install` or `graphify hook install`: they add a section to `CLAUDE.md` and hooks of their own. This flow calls Graphify explicitly from its skills. If the team wants them anyway, that's their decision.
+4. If the `graph` key in `.claude/ai-flow.json` points somewhere else, keep it; the default is `graphify-out/`.
 
 ## 5. Check requirements
 

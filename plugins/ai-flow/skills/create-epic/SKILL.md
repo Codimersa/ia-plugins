@@ -30,6 +30,13 @@ Talk to the user in their language (the team works in Spanish). The person using
 
 ## 1. Plan with BMAD
 
+**Size the idea first.** If the whole idea fits in one story (one behavior, a dev finishes it in three days or less, nothing to split), say so and ask the PO to choose:
+
+- **A single story** (suggest this one): skip the PRD, design and architecture stages. Ask only `bmad-agent-po` to write the story with the contract's sections and criteria, taking its requirements straight from the idea page. In steps 3 and 4 publish no epic and no epic pages: create just the story, with a link to the idea page in its Context, the tags `bmad; ai-flow`, and no parent unless the PO names an existing epic or feature. The contract check, the PO's approval to publish and the read-back still apply.
+- **A full epic**: the stages below. Right when the idea is the first slice of something bigger.
+
+If the PO doesn't answer or isn't sure, go with the full epic.
+
 Invoke the BMAD agents as skills, in this order. Use the exact name shown in your skill list (it may have a prefix, e.g. `bmad-method:bmad-agent-pm`). Don't use `bmad-create-prd`, `bmad-ux` or `bmad-architecture`: they are retired.
 
 | Stage | Agent | When | Approval |

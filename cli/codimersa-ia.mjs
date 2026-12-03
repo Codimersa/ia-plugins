@@ -289,6 +289,11 @@ export function plan(dir, a, opts) {
   const ignore = has(dir, ".gitignore") ? read(join(dir, ".gitignore")) : "";
   const wanted = [".claude/ai-flow.local.json", ".claude/settings.local.json", "_bmad-output/", "graphify-out/"].filter((l) => !ignore.split("\n").includes(l));
   if (wanted.length) add(".gitignore", (ignore && !ignore.endsWith("\n") ? ignore + "\n" : ignore) + wanted.join("\n") + "\n", { merge: true });
+
+  // Keep BMAD's own scripts out of the code graph: they would bury the repo's code.
+  const gignore = has(dir, ".graphifyignore") ? read(join(dir, ".graphifyignore")) : "";
+  const gwanted = ["_bmad/", "_bmad-output/"].filter((l) => !gignore.split("\n").includes(l));
+  if (gwanted.length) add(".graphifyignore", (gignore && !gignore.endsWith("\n") ? gignore + "\n" : gignore) + gwanted.join("\n") + "\n", { merge: true });
   return items;
 }
 

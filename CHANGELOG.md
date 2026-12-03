@@ -10,6 +10,18 @@ Each release updates the version in `plugins/ai-flow/.claude-plugin/plugin.json`
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-03
+
+Fixes from the first end-to-end run on a real board and repo (idea → epic → story → PR → sync).
+
+### Fixed
+- The guard looked for `.claude/ai-flow.json` only in the session's project folder. A session opened in a parent folder, working on the repo through `cd <repo> && ...`, had no guard at all: `gh pr create` went through without the tests. It now finds the repo from the folder the call runs in (a leading `cd <path>` in the command, then the call's working folder, then the project folder), looking up through parent folders.
+
+### Changed
+- `take-task` writes to Tasks in batches (`update_batch`) instead of one call per Task, and verifies them asking only for state and assignee. Each write returns the whole item, so moving nine Tasks one by one cost more context than the code.
+- `create-epic` sizes the idea first: one that fits in a single story can be published as a standalone story, written by the PO agent alone, without a PRD or an epic. The PO chooses; the default is still the full epic.
+- `setup` and the CLI add `_bmad/` and `_bmad-output/` to `.graphifyignore`. Without it BMAD's scripts filled the code graph (792 nodes against 40 in the pilot repo) and buried the repo's code.
+
 ## [1.8.1] - 2026-12-02
 
 ### Fixed

@@ -116,7 +116,12 @@ If `createTasks` is `true`, after the plan approval create the child Tasks (`wor
 
 - In the Task description, list the plan steps it covers, so the plan and the board can be matched.
 - Plan steps that serve no single criterion (setup, a migration, a refactor) go under the first criterion that needs them. Don't create extra Tasks for them unless the dev asks.
-- Move each Task to `taskStates.inProgress` when you start its first step and to `taskStates.done` when its last step is committed. Only one Task in progress at a time.
+- **Write to Tasks in batches, not one call per Task.** Every write returns each item in full (several thousand tokens apiece), so nine Tasks moved one by one cost more context than the code. Use action `update_batch`, which takes many items in one call:
+  - Right after creating them: one batch that assigns all of them to your account and moves the first one to `taskStates.inProgress`.
+  - While implementing: after each criterion or two is committed, one batch that moves the finished ones to `taskStates.done` and the next one to `taskStates.inProgress`. Don't let the board fall more than two criteria behind the commits.
+  - Before opening the PR: one batch that leaves every criterion Task in `taskStates.done` and `PR and review` in `taskStates.inProgress`.
+  - If you can delegate to a subagent, hand it these batches and ask for one line per Task back: the long responses then stay out of your context.
+- To verify a batch, read the Tasks back with `get_batch` and `fields` `["System.State", "System.AssignedTo"]`: asking for those fields only keeps the answer short.
 - When resuming, read the story's existing child Tasks (`get_batch`) and reuse them instead of creating new ones; reading them also lets the plugin's guard know they are Tasks, so it allows closing them.
 - Tasks are the dev's to close; the story is the PO's.
 

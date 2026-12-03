@@ -21,8 +21,8 @@
 // Exit code 2 blocks the tool call and shows stderr to the agent. Any error here allows the call.
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, rmSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
-import { join } from "node:path";
-import { tmpdir } from "node:os";
+import { join, resolve, dirname } from "node:path";
+import { tmpdir, homedir } from "node:os";
 import { createHash } from "node:crypto";
 
 const allow = () => process.exit(0);
@@ -38,7 +38,32 @@ try {
   allow();
 }
 
-const dir = process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd();
+const tool = input.tool_name || "";
+const args = input.tool_input || {};
+
+// The repo is the nearest folder with .claude/ai-flow.json, looking up from where the call
+// runs. The session's project folder comes last: a session opened in a parent folder (or a
+// command that starts with `cd <repo> &&`) still works on a repo that has the flow.
+const findRepo = (start) => {
+  if (typeof start !== "string" || !start) return null;
+  let d = resolve(start);
+  for (;;) {
+    if (existsSync(join(d, ".claude", "ai-flow.json"))) return d;
+    const up = dirname(d);
+    if (up === d) return null;
+    d = up;
+  }
+};
+const cwd = input.cwd || process.cwd();
+const starts = [];
+if (tool === "Bash") {
+  const cd = String(args.command || "").match(/^\s*cd\s+(?:"([^"]+)"|'([^']+)'|([^\s;&|]+))\s*(?:&&|;)/);
+  const target = cd && (cd[1] ?? cd[2] ?? cd[3]);
+  if (target) starts.push(resolve(cwd, target.replace(/^~(?=\/|$)/, homedir())));
+}
+starts.push(cwd, process.env.CLAUDE_PROJECT_DIR);
+let dir = null;
+for (const s of starts) if ((dir = findRepo(s))) break;
 let config;
 try {
   config = JSON.parse(readFileSync(join(dir, ".claude", "ai-flow.json"), "utf8"));
@@ -46,8 +71,6 @@ try {
   allow(); // not an ai-flow repo
 }
 
-const tool = input.tool_name || "";
-const args = input.tool_input || {};
 const taskType = String(config.workItemTypes?.task || "Task").toLowerCase();
 
 // --- work item type cache (per project, in the temp dir) ---

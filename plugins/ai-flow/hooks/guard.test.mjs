@@ -357,3 +357,61 @@ test("remembers types from the escaped body an add_child or batch call returns",
   post(WRITE, { action: "add_child", parentId: 10, workItemType: "Task" }, [{ type: "text", text: JSON.stringify({ count: 1, value: [{ code: 200, body }] }) }]);
   assert.equal(setState(60, "Done").code, 0);
 });
+
+// --- finding the repo ---
+
+test("finds the repo from a subfolder", () => {
+  const sub = join(repo, "src", "deep");
+  mkdirSync(sub, { recursive: true });
+  const r = run({ hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command: 'git commit -m "Fixes AB#1"' }, cwd: sub });
+  assert.equal(r.code, 2);
+});
+
+test("a session opened in the parent folder is still guarded when the command starts with cd <repo>", () => {
+  const parent = mkdtempSync(join(tmpdir(), "guard-parent-"));
+  try {
+    for (const cd of [`cd ${repo} &&`, `cd "${repo}" &&`, `cd '${repo}';`]) {
+      const r = bash(`${cd} git commit -m "Fixes AB#1"`, { dir: parent });
+      assert.equal(r.code, 2, cd);
+    }
+  } finally {
+    rmSync(parent, { recursive: true, force: true });
+  }
+});
+
+test("the call's folder wins over the session's project folder", () => {
+  const parent = mkdtempSync(join(tmpdir(), "guard-parent-"));
+  try {
+    const r = spawnSync(process.execPath, [GUARD], {
+      input: JSON.stringify({ hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command: 'git commit -m "Fixes AB#1"' }, cwd: repo }),
+      env: { ...process.env, CLAUDE_PROJECT_DIR: parent, AI_FLOW_GUARD_CACHE: cache },
+      encoding: "utf8",
+    });
+    assert.equal(r.status, 2);
+  } finally {
+    rmSync(parent, { recursive: true, force: true });
+  }
+});
+
+test("the test gate works through cd <repo>, for the tests and for the PR", () => {
+  const parent = mkdtempSync(join(tmpdir(), "guard-parent-"));
+  try {
+    writeFileSync(join(repo, ".claude", "ai-flow.json"), JSON.stringify({ ...CONFIG, testCommand: "npm test" }));
+    execFileSync("git", ["init", "-q"], { cwd: repo });
+    writeFileSync(join(repo, "a.txt"), "1");
+    assert.equal(bash(`cd ${repo} && gh pr create --title "AB#1 x"`, { dir: parent }).code, 2);
+    run({ hook_event_name: "PostToolUse", tool_name: "Bash", tool_input: { command: `cd ${repo} && npm test` }, tool_response: { stdout: "ok" } }, { dir: parent });
+    assert.equal(bash(`cd ${repo} && gh pr create --title "AB#1 x"`, { dir: parent }).code, 0);
+  } finally {
+    rmSync(parent, { recursive: true, force: true });
+  }
+});
+
+test("a folder with no ai-flow repo above it is left alone", () => {
+  const other = mkdtempSync(join(tmpdir(), "guard-other-"));
+  try {
+    assert.equal(bash('git commit -m "Fixes AB#1"', { dir: other }).code, 0);
+  } finally {
+    rmSync(other, { recursive: true, force: true });
+  }
+});
