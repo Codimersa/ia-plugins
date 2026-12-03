@@ -18,7 +18,7 @@ Claude Code plugin for Codimersa's AI-assisted delivery flow. POs and PMs turn a
 /plugin install ai-flow@codimersa
 ```
 
-The plugin ships the Azure DevOps MCP for the `codimersa` organization; the first call opens the Microsoft sign-in (use the work account). Then, in the working repo, run `/ai-flow:setup`. It tells you what's missing: BMAD, Superpowers or Spec Kit, `gh`, the GitHub check and the engineering rules.
+The plugin ships the Azure DevOps MCP for the `codimersa` organization; the first call opens the Microsoft sign-in (use the work account). It runs on macOS, Windows and Linux and needs only Node 20 or later; on Linux with no display it uses the Azure CLI session instead (`az login`), and `AI_FLOW_ADO_AUTH` chooses the sign-in on any platform. Then, in the working repo, run `/ai-flow:setup`. It tells you what's missing: BMAD, Superpowers or Spec Kit, `gh`, the GitHub check and the engineering rules.
 
 ## CLI
 
@@ -38,7 +38,7 @@ It can't read Azure Boards, so it leaves the project's states for `/ai-flow:setu
 - `references/engineering-rules-template.md`: starting point for the repo's engineering rules; the team fills in the `TODO`s.
 - `hooks/guard.mjs`: hook that blocks the agent from moving a story to `ready` or `closed` (Tasks are allowed) and from writing `Fixes AB#` in commits or PRs, and tells it when the board didn't keep a state change. Active only in repos with `.claude/ai-flow.json`. Tests: `hooks/guard.test.mjs`.
 - `testCommand` in `.claude/ai-flow.json`: the command that runs the whole test suite. With it set, the guard blocks `gh pr create` until it has passed on the current code (any file change after the run means running it again). Empty = no gate.
-- `.claude-plugin/plugin.json` → `mcpServers`: the Azure DevOps MCP, pinned to a version and limited to the `core`, `work`, `work-items`, `wiki` and `search` domains. To upgrade it, change the version there and test the three skills.
+- `mcp/azure-devops.mjs`: starts the Azure DevOps MCP on macOS, Windows and Linux (`plugin.json` → `mcpServers` runs it with `node`). The server is pinned to a version and limited to the `core`, `work`, `work-items`, `wiki` and `search` domains. To upgrade it, change the version in that file and test the three skills. Optional environment variables: `AI_FLOW_ADO_AUTH` (`interactive`, `azcli`, `env`, `envvar`, `pat`) and `AI_FLOW_ADO_TENANT`. Tests: `mcp/azure-devops.test.mjs`.
 - `graph` in `.claude/ai-flow.json` (default `graphify-out/`): the code graph built with [Graphify](https://pypi.org/project/graphifyy/) (`uv tool install graphifyy`). Optional. When `graphify` is installed, `take-task` and `create-epic` update it and query it before planning; it's local to each dev and not committed.
 - `references/ai-flow-checks.yml`: GitHub Actions check that requires `AB#<id>` and blocks closing keywords.
 

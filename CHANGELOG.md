@@ -10,6 +10,18 @@ Each release updates the version in `plugins/ai-flow/.claude-plugin/plugin.json`
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-03
+
+The bundled Azure DevOps MCP runs on Windows and Linux, not only macOS. Run for real on macOS only; Windows and Linux are covered by unit tests of the launcher.
+
+### Added
+- The bundled Azure DevOps MCP now starts on Windows and Linux as well as macOS. `plugin.json` runs `node mcp/azure-devops.mjs`, a launcher that starts the pinned `@azure-devops/mcp` through the shell on Windows (where `npx` is a batch file and could not be started directly) and directly elsewhere.
+- On Linux with no display (SSH, containers) the launcher signs in with the Azure CLI session (`az login`) instead of the browser.
+- Optional environment variables: `AI_FLOW_ADO_AUTH` (`interactive`, `azcli`, `env`, `envvar`, `pat`) chooses the sign-in on any platform; `AI_FLOW_ADO_TENANT` sets the tenant.
+
+### Changed
+- The MCP's version and domains moved from `plugin.json` to `plugins/ai-flow/mcp/azure-devops.mjs`. Tests: `mcp/azure-devops.test.mjs`.
+
 ## [1.9.0] - 2026-12-03
 
 Fixes from the first end-to-end run on a real board and repo (idea → epic → story → PR → sync).
