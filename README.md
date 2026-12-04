@@ -15,7 +15,7 @@ Reinicia Claude Code. El plugin trae el MCP de Azure DevOps (organización `codi
 
 Funciona en macOS, Windows y Linux; solo necesita Node 20 o más.
 
-**Para que no pida iniciar sesión cada vez:** instala el [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli) y corre `az login` una vez con tu cuenta de trabajo. Si el plugin encuentra esa sesión, la usa y no abre el navegador; si no, entra por el navegador como siempre. En un Linux sin pantalla (SSH, contenedor) la sesión del Azure CLI es la única opción. Para elegir tú la forma de entrar, define `AI_FLOW_ADO_AUTH` (`interactive`, `azcli`, `env`, `envvar` o `pat`) antes de abrir Claude Code.
+**Para que no pida iniciar sesión cada vez:** instala el [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli) y corre `az login --allow-no-subscriptions` una vez con tu cuenta de trabajo (con `az login` a secas la sesión no se guarda, porque nuestras cuentas no tienen suscripciones de Azure). Si el plugin encuentra esa sesión, la usa y no abre el navegador; si no, entra por el navegador como siempre. En un Linux sin pantalla (SSH, contenedor) la sesión del Azure CLI es la única opción. Para elegir tú la forma de entrar, define `AI_FLOW_ADO_AUTH` (`interactive`, `azcli`, `env`, `envvar` o `pat`) antes de abrir Claude Code.
 
 Si el repo en el que trabajas ya corrió `/ai-flow:setup`, Claude Code te ofrece instalar todo al abrirlo.
 

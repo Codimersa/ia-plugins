@@ -10,6 +10,13 @@ Each release updates the version in `plugins/ai-flow/.claude-plugin/plugin.json`
 
 ## [Unreleased]
 
+## [1.11.1] - 2026-12-03
+
+The Azure CLI session of 1.11.0 was run for real on macOS: the server started with no browser sign-in and listed the organization's projects.
+
+### Fixed
+- The sign-in instruction is now `az login --allow-no-subscriptions` (README, plugin README, `setup` and the launcher's notes). Plain `az login` drops the session of an account with no Azure subscriptions, which is the usual case in this organization, so the plugin kept opening the browser.
+
 ## [1.11.0] - 2026-12-03
 
 Not yet run against a real Azure CLI session: the detection is covered by tests with a stand-in `az`.

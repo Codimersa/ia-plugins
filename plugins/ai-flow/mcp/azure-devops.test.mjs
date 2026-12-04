@@ -27,7 +27,7 @@ test("on Linux with a display it runs npx directly, with the browser sign-in", (
 });
 
 test("the browser sign-in says how to stop being asked on every start", () => {
-  assert.match(launchPlan("darwin", {}).notes[0], /az login/);
+  assert.match(launchPlan("darwin", {}).notes[0], /az login --allow-no-subscriptions/);
 });
 
 test("with an Azure CLI session it uses that session on every platform, and says so", () => {
@@ -74,7 +74,7 @@ test("azCliReady asks for the tenant in AI_FLOW_ADO_TENANT", unix, () => {
 test("on Linux without a display it signs in with the Azure CLI and says so", () => {
   const headless = launchPlan("linux", {});
   assert.deepEqual(headless.args, [...base, "-a", "azcli"]);
-  assert.match(headless.notes[0], /az login/);
+  assert.match(headless.notes[0], /az login --allow-no-subscriptions/);
 });
 
 test("AI_FLOW_ADO_AUTH chooses the sign-in on any platform, and wins over the Linux default", () => {

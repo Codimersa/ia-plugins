@@ -7,7 +7,8 @@
 //     is started through the shell.
 //   - The server's own sign-in opens a browser every time it starts, because it keeps the token only in
 //     memory. The Azure CLI keeps its session on disk, so when `az` is installed and signed in
-//     (`az login`, once), that session is used and no browser opens.
+//     (`az login --allow-no-subscriptions`, once), that session is used and no browser opens. Plain
+//     `az login` drops the session of an account with no Azure subscriptions, which is the usual case here.
 //   - On a Linux machine with no display (SSH, a container, CI) there is no browser at all, so the Azure
 //     CLI session is the only choice.
 //
@@ -66,9 +67,9 @@ export function launchPlan(platform, env, azReady = () => false) {
     } else if (platform === "linux" && !env.DISPLAY && !env.WAYLAND_DISPLAY) {
       // No display on Linux means no browser to sign in with.
       auth = "azcli";
-      notes.push("no display found and no Azure CLI session: run `az login` and restart Claude Code, or set AI_FLOW_ADO_AUTH.");
+      notes.push("no display found and no Azure CLI session: run `az login --allow-no-subscriptions` and restart Claude Code, or set AI_FLOW_ADO_AUTH.");
     } else {
-      notes.push("signing in with the browser. To stop being asked on every start, install the Azure CLI, run `az login` once and restart Claude Code.");
+      notes.push("signing in with the browser. To stop being asked on every start, install the Azure CLI, run `az login --allow-no-subscriptions` once and restart Claude Code.");
     }
   }
   if (auth) args.push("-a", auth);

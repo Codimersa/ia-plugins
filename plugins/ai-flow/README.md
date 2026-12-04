@@ -18,7 +18,7 @@ Claude Code plugin for Codimersa's AI-assisted delivery flow. POs and PMs turn a
 /plugin install ai-flow@codimersa
 ```
 
-The plugin ships the Azure DevOps MCP for the `codimersa` organization; the first call opens the Microsoft sign-in (use the work account). It runs on macOS, Windows and Linux and needs only Node 20 or later. If the Azure CLI is installed and signed in (`az login`, once), the plugin uses that session and no browser opens; otherwise it signs in with the browser on every start. On Linux with no display the Azure CLI session is the only choice. `AI_FLOW_ADO_AUTH` chooses the sign-in on any platform. Then, in the working repo, run `/ai-flow:setup`. It tells you what's missing: BMAD, Superpowers or Spec Kit, `gh`, the GitHub check and the engineering rules.
+The plugin ships the Azure DevOps MCP for the `codimersa` organization; the first call opens the Microsoft sign-in (use the work account). It runs on macOS, Windows and Linux and needs only Node 20 or later. If the Azure CLI is installed and signed in (`az login --allow-no-subscriptions`, once; plain `az login` drops the session of an account with no Azure subscriptions), the plugin uses that session and no browser opens; otherwise it signs in with the browser on every start. On Linux with no display the Azure CLI session is the only choice. `AI_FLOW_ADO_AUTH` chooses the sign-in on any platform. Then, in the working repo, run `/ai-flow:setup`. It tells you what's missing: BMAD, Superpowers or Spec Kit, `gh`, the GitHub check and the engineering rules.
 
 ## CLI
 
