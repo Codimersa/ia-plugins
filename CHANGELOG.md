@@ -10,6 +10,13 @@ Each release updates the version in `plugins/ai-flow/.claude-plugin/plugin.json`
 
 ## [Unreleased]
 
+## [1.13.0] - 2026-12-04
+
+Dry-run once as a PO and once as a dev on the pilot repo, on a machine with everything installed. Not run yet: the role question, saving the role, a machine with something missing, a repo that isn't set up.
+
+### Added
+- `/ai-flow:setup` asks the role first (PO/PM, dev or tech lead) and checks only what that role needs. A PO gets the board connection and BMAD, in plain words, with no mention of GitHub or developer tools. A dev gets `gh`, access to the repo, the git identity and the dev tool, with no BMAD. Neither changes the team's configuration; the tech lead's path is the full setup, as before. The role comes from the argument (`/ai-flow:setup po`), from `~/.claude/ai-flow.user.json` or from a question, and it never blocks a command.
+
 ## [1.12.0] - 2026-12-04
 
 Run once, diagnosis only, on the pilot repo (a README and no agent files): it found two real faults. The fix step and the comparison between agent files have not been run yet.

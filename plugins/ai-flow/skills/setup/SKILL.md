@@ -1,16 +1,72 @@
 ---
 name: setup
-description: Sets up the AI flow in the current repo. Creates .claude/ai-flow.json (Azure Boards project, states, dev tool), initializes BMAD, declares the repo's plugins, and checks the Azure DevOps MCP, BMAD, Superpowers or Spec Kit, gh and the GitHub checks. Use when someone says "set up the flow", "switch to spec kit / superpowers", or when create-epic or take-task can't find the configuration.
-argument-hint: "[superpowers | spec-kit]"
+description: Sets up the AI flow, for the person and for the repo. Asks the role first (PO/PM, dev or tech lead) and checks only what that role needs on this machine, with the next step for each missing piece. For a tech lead it also prepares the repo, creating .claude/ai-flow.json (Azure Boards project, states, dev tool), initializing BMAD, declaring the plugins and adding the GitHub check. Use when someone says "set up the flow", "what do I need to install", "I'm new, get me ready", "switch to spec kit / superpowers", or when create-epic or take-task can't find the configuration.
+argument-hint: "[po | dev | lead] [superpowers | spec-kit]"
 ---
 
-# Set up the AI flow in this repo
+# Set up the AI flow: the person and the repo
 
 Talk to the user in their language (the team works in Spanish). Ask questions with the question tool (AskUserQuestion), in one short batch, not one at a time.
 
 **Azure DevOps tool names.** This plugin ships the Azure DevOps MCP, so its tools are named `mcp__plugin_ai-flow_azure-devops__<tool>`. If the repo also configures it in `.mcp.json`, they appear as `mcp__azure-devops__<tool>`. Below they are written as `mcp__azure-devops__<tool>`: use whichever prefix is available, with the same tool name and parameters.
 
 This plugin is the only interface to the flow: users should never have to run `/bmad setup`, `specify init` or edit config files by hand.
+
+## 0. Who is setting up
+
+There are three roles, and each one needs different things. Asking first keeps a PO from being told to install developer tools, and a dev from being walked through the board's configuration.
+
+| Role | Who | What this skill does for them |
+|---|---|---|
+| `po` | PO or PM: writes epics and stories, approves and closes them in Boards. | Section "PO or PM" below. Checks their machine; never changes the repo's configuration. |
+| `dev` | Implements stories and opens pull requests. | Section "Dev" below. Checks their machine and their access; changes only their personal preference. |
+| `lead` | Tech lead: prepares a repo for the team, once. | Steps 1 to 5, everything. |
+
+1. **From the arguments:** `$ARGUMENTS` may carry a role (`po`, `pm` = `po`, `dev`, `lead`) and a tool (`superpowers`, `spec-kit`), in any order.
+2. **Saved:** otherwise read `role` from the person's own file, `~/.claude/ai-flow.user.json` (on Windows, `%USERPROFILE%\.claude\ai-flow.user.json`). It's per person and per machine, outside any repo.
+3. **Ask:** otherwise ask with the question tool, with the three rows above as options, in plain words. If the person can't be asked, go on as `lead`.
+
+Save the role in that file (`{ "role": "<role>" }`, keeping any other key; create the `.claude` folder if it isn't there) when it came from the arguments or from the question, and say in one line which role you're using and that `/ai-flow:setup <role>` changes it.
+
+The role only chooses what this skill checks and explains. It never blocks a command: a dev who also writes epics can run `create-epic` without changing anything.
+
+**If the repo isn't set up** (`.claude/ai-flow.json` is missing or incomplete) and the role is `po` or `dev`: check their machine anyway, then say the repo still needs its one-time setup by the tech lead. If the person says they are the one preparing this repo, continue with steps 1 to 5 as `lead` for this run, without changing the saved role.
+
+### PO or PM
+
+Talk without technical words: no "MCP", "CLI" or "hook" unless you explain it in the same sentence; call things by what they do ("the connection to Azure Boards"). Commands and the board's state names stay as they are written. Skip the actions of steps 1 to 4b, but read `.claude/ai-flow.json`. A tool in the arguments (`superpowers`, `spec-kit`) means nothing for this role: ignore it. Don't create or change `.claude/ai-flow.json`, `.claude/settings.json`, the contract, the rules or the GitHub check.
+
+Check only this, and report it as a short list of "ready" and "what you need to do" (a list, not step 5's table), one concrete step per missing item. This list and the ending below are the whole report:
+
+1. **Connection to Azure Boards**: `core_list_projects` responds and the configured `project` is in the list. If it doesn't respond, the step is "sign in with your work account when the browser opens, then restart Claude Code"; if it still fails, check `node --version` (20 or later) and say Node.js is what's missing. Leave out the rest of that row of step 5; mention the Azure CLI only if they complain about signing in every time.
+2. **BMAD**: the "BMAD" row of step 5. If the plugins are there but `_bmad/` isn't, do step 3 with them (it's where they answer BMAD's questions).
+3. **The project's board and wiki**, read from `.claude/ai-flow.json`: tell them the project name, and where ideas are written (`wiki.ideasPath`) if there is a wiki. With no wiki (`wiki.name` empty), say ideas are given as text to `create-epic`.
+
+Don't check or mention `gh`, GitHub accounts, the git identity, Superpowers, Spec Kit, the test command, the GitHub check or the code graph. A PO doesn't need a GitHub account to use this flow.
+
+End with what is theirs:
+
+- `/ai-flow:create-epic <idea or wiki page>`: from an idea to stories in Boards, with their approval at each stage.
+- In Boards, and only they do it: move a story to `ready` when a dev should take it, and to `closed` after testing it. Use the board's real state names from the configuration.
+
+### Dev
+
+Read `.claude/ai-flow.json` and `.claude/ai-flow.local.json`, then skip steps 2, 3, 4 and 4b, except what's named here. Don't change any file the team commits (`.claude/ai-flow.json`, `.claude/settings.json`, `.mcp.json`, `.gitignore`, `.graphifyignore`): if one of them needs a change, say so for the tech lead.
+
+Check only these rows of step 5: Azure DevOps MCP (check Node only if it doesn't respond); GitHub CLI; Git identity; Superpowers or Spec Kit (the one in `devTool`, taking `.claude/ai-flow.local.json` first; with Spec Kit, its constitution row too); Test gate; Code graph. And two things of their own, as two more rows of the same table:
+
+1. **Access to the repo on GitHub**: `gh repo view <repository> --json viewerPermission` shows `WRITE` or more. This is what tells whether the active `gh` account is the right one: `gh auth status` succeeds with any account. If the permission is lower or the repo isn't found and `gh auth status` lists another account, the step is `gh auth switch --user <the other account>`; they run it. With a single account, they ask for access to the repo.
+2. **The team's rules**: the `rules` file exists; tell them to read it before the first story. If it still has `TODO` markers, say the tech lead hasn't finished it.
+
+If the arguments carry a tool, treat it as their personal preference: save it in `.claude/ai-flow.local.json` and check that tool. If `graphify` is installed: run `graphify update .` when the graph exists, offer to build it when it doesn't (step 4b's commands; the graph is local to their machine). Leave the rest of step 4b to the tech lead.
+
+Don't check or mention BMAD: a dev doesn't need it to take stories.
+
+The report is: the line with the role, the table, and then what is theirs: `/ai-flow:take-task <id>`, `/ai-flow:sync` after a merge, and `/ai-flow:check-docs`; and the two things the plugin won't let the agent do (move a story to `ready` or `closed`, with the board's real state names, and write `Fixes AB#`).
+
+### Tech lead
+
+Steps 1 to 5 below, all of them.
 
 ## 1. Read what already exists
 
@@ -20,7 +76,7 @@ This plugin is the only interface to the flow: users should never have to run `/
 
 If the current folder is not a git repo, say so and offer to create one (`git init -b main`) before continuing.
 
-If `$ARGUMENTS` is `superpowers` or `spec-kit` **and** `.claude/ai-flow.json` already exists, the user only wants to switch tools. Ask whether the change is for the whole team (`ai-flow.json`) or only for them (`ai-flow.local.json`), save it, check the tool (step 5) and stop. If there is no configuration yet, run the full setup and use that value as `devTool`.
+If `$ARGUMENTS` carries `superpowers` or `spec-kit` and no role, **and** `.claude/ai-flow.json` already exists, the user only wants to switch tools. For a saved role of `dev`, it's their personal preference (section "Dev"). Otherwise ask whether the change is for the whole team (`ai-flow.json`) or only for them (`ai-flow.local.json`), save it, check the tool (step 5) and stop. If there is no configuration yet, run the full setup and use that value as `devTool`.
 
 ## 2. Complete the team configuration
 
@@ -95,7 +151,7 @@ Then:
 
 ## 5. Check requirements
 
-Check each one and report with a table (requirement, status, how to fix). Don't install anything unless the user asks.
+Check each one and report with a table (requirement, status, how to fix). Don't install anything unless the user asks. For `po` and `dev`, check only the rows their section in step 0 names, and leave the others out of the report: a row that isn't theirs is noise, not information.
 
 | Requirement | How to check | If missing |
 |---|---|---|
@@ -105,7 +161,7 @@ Check each one and report with a table (requirement, status, how to fix). Don't 
 | Spec Kit (if `devTool` = `spec-kit`) | `.specify/` exists and `speckit` commands are available (`/speckit.specify` or `/speckit-specify`). | `uv tool install specify-cli` and `specify init --here`, choosing Claude. |
 | Spec Kit constitution | If using Spec Kit, `.specify/memory/constitution.md` references the rules file instead of copying it. | Propose the change; don't rewrite the constitution without permission. |
 | GitHub CLI (devs) | `gh auth status` succeeds. | `brew install gh` and `gh auth login`. |
-| Git identity (devs) | `git config user.email` is the work email, so commits are attributed correctly. Work items are assigned with the MCP's signed-in account, not this email. | `git config user.email <work email>` in this repo. |
+| Git identity (devs) | `git config user.email` is the work email (ask the dev if you can't tell; a personal address such as a Gmail one isn't), so commits are attributed correctly. Don't print the address in the report. Work items are assigned with the MCP's signed-in account, not this email. | `git config user.email <work email>` in this repo. |
 | GitHub check | `.github/workflows/ai-flow-checks.yml` exists. | Step 4. |
 | Flow guard | Nothing to check: the plugin's hook blocks the agent from moving a story to `ready` or `closed` and from writing closing keywords before `AB#`, and tells it when the board didn't keep a state change. Mention it so nobody is surprised. | — |
 | Test gate | `testCommand` in `.claude/ai-flow.json` isn't empty. | Step 2.9. Without it, nothing stops a PR opened with failing tests except the repo's own CI. |

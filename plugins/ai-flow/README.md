@@ -6,7 +6,7 @@ Claude Code plugin for Codimersa's AI-assisted delivery flow. POs and PMs turn a
 
 | Command | Who | What it does |
 |---|---|---|
-| `/ai-flow:setup [superpowers\|spec-kit]` | Tech lead or dev | Creates `.claude/ai-flow.json`, initializes BMAD, declares the repo's plugins, adds the GitHub check and reports what's missing. Also switches the dev tool. |
+| `/ai-flow:setup [po\|dev\|lead] [superpowers\|spec-kit]` | Everyone, once | Asks the role and checks only what that role needs on this machine: a PO gets the board connection and BMAD, with no GitHub; a dev gets `gh`, repo access and the dev tool, with no BMAD. For a tech lead it also prepares the repo: creates `.claude/ai-flow.json`, initializes BMAD, declares the plugins and adds the GitHub check. Also switches the dev tool. The role is remembered per person in `~/.claude/ai-flow.user.json` and never blocks a command. |
 | `/ai-flow:create-epic <idea or wiki page>` | PO / PM | Reads the idea (text or a page in the project wiki), runs PRD → design → architecture → stories with BMAD, publishes the approved documents to the wiki and the stories to Boards in the draft state. |
 | `/ai-flow:take-task <id>` | Dev | Reads the work item (story or bug), takes it, plans and implements with TDD (Superpowers or Spec Kit), creates one Task per acceptance criterion and opens the PR. |
 | `/ai-flow:sync` | Dev | Finds your in-progress stories and bugs whose PR is already merged and moves them all to pending acceptance, with a comment for the PO. |

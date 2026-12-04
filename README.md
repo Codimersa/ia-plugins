@@ -47,7 +47,8 @@ Opciones: `npx github:Codimersa/ia-plugins help`.
 
 | Rol | Comando | Qué hace |
 |---|---|---|
-| Tech lead (una vez por repo) | `/ai-flow:setup` | Crea `.claude/ai-flow.json`, prepara BMAD, el check de GitHub, el contrato de historias y la plantilla de reglas. Dice qué falta. |
+| Todos (una vez por persona) | `/ai-flow:setup` | Pregunta tu rol (PO/PM, dev o tech lead) y revisa solo lo que ese rol necesita en tu máquina, con el paso exacto para lo que falte. A un PO no le pide GitHub ni herramientas de desarrollo; a un dev no le pide BMAD. Recuerda el rol; se cambia con `/ai-flow:setup po`, `dev` o `lead`. |
+| Tech lead (una vez por repo) | `/ai-flow:setup lead` | Además prepara el repo: crea `.claude/ai-flow.json`, BMAD, el check de GitHub, el contrato de historias y la plantilla de reglas. Dice qué falta. |
 | PO / PM | `/ai-flow:create-epic <idea o página de la Wiki>` | Idea → PRD → diseño → arquitectura → historias, con tu aprobación en cada etapa. Publica los documentos en la Wiki y las historias en Boards como borrador. |
 | PO | *(en Boards)* | Revisa cada historia y la pasa a **To-Do**. Al final la prueba y la pasa a **Done**. Solo el PO hace estos dos pasos. |
 | Dev | `/ai-flow:take-task <id>` | Toma la historia, crea el plan (lo apruebas), las Tasks y la rama, implementa con TDD y abre el PR con `AB#<id>`. Crea una Task por criterio de aceptación. Después del merge, `/ai-flow:sync` la pasa a **Ready for testing**. |
