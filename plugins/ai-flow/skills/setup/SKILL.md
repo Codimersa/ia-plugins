@@ -47,7 +47,8 @@ Don't check or mention `gh`, GitHub accounts, the git identity, Superpowers, Spe
 End with what is theirs:
 
 - `/ai-flow:create-epic <idea or wiki page>`: from an idea to stories in Boards, with their approval at each stage.
-- In Boards, and only they do it: move a story to `ready` when a dev should take it, and to `closed` after testing it. Use the board's real state names from the configuration.
+- `/ai-flow:assign <id> [person]`: releases a story to the devs (moves it to `ready`) and assigns it, without opening Boards. It works because this machine has the PO role.
+- Only they do it: move a story to `ready` when a dev should take it (in Boards or with the command above), and to `closed` after testing it (in Boards). Use the board's real state names from the configuration.
 
 ### Dev
 
@@ -163,7 +164,7 @@ Check each one and report with a table (requirement, status, how to fix). Don't 
 | GitHub CLI (devs) | `gh auth status` succeeds. | `brew install gh` and `gh auth login`. |
 | Git identity (devs) | `git config user.email` is the work email (ask the dev if you can't tell; a personal address such as a Gmail one isn't), so commits are attributed correctly. Don't print the address in the report. Work items are assigned with the MCP's signed-in account, not this email. | `git config user.email <work email>` in this repo. |
 | GitHub check | `.github/workflows/ai-flow-checks.yml` exists. | Step 4. |
-| Flow guard | Nothing to check: the plugin's hook blocks the agent from moving a story to `ready` or `closed` and from writing closing keywords before `AB#`, and tells it when the board didn't keep a state change. Mention it so nobody is surprised. | — |
+| Flow guard | Nothing to check: the plugin's hook blocks the agent from moving a story to `ready` (except on a machine with the PO role, for `/ai-flow:assign`) or `closed`, and from writing closing keywords before `AB#`, and tells it when the board didn't keep a state change. Mention it so nobody is surprised. | — |
 | Test gate | `testCommand` in `.claude/ai-flow.json` isn't empty. | Step 2.9. Without it, nothing stops a PR opened with failing tests except the repo's own CI. |
 | Code graph (optional) | `command -v graphify` succeeds and `<graph>/graph.json` exists. | Step 4b. The flow works without it; with it, `take-task` and `create-epic` look up which modules, callers and tests a story touches before planning. |
 

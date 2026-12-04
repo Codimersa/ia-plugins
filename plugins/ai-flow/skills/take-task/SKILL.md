@@ -16,7 +16,7 @@ Talk to the user in their language (the team works in Spanish).
 - **The merge doesn't close the story.** Never move the work item to the `closed` state; only the PO does that.
 - **Boards references:** in commits and PRs write only `AB#<id>`. Never `Fixes AB#`, `Fixed AB#` or `Fix AB#`: the Azure Boards GitHub app would try to close the story. The repo's GitHub check rejects them.
 - The repo's engineering rules (the `rules` path) override any habit of the tool.
-- The plugin's guard hook enforces the two rules above: it blocks moving a story to `ready` or `closed` and closing keywords before `AB#`. If the repo sets `testCommand`, it also blocks `gh pr create` until that command has passed on the current code. If it blocks a call, don't look for a way around it: tell the dev.
+- The plugin's guard hook enforces the two rules above: it blocks moving a story to `ready` (allowed only on the PO's machine, for `/ai-flow:assign`) or `closed`, and closing keywords before `AB#`. If the repo sets `testCommand`, it also blocks `gh pr create` until that command has passed on the current code. If it blocks a call, don't look for a way around it: tell the dev.
 - **Stay inside the story.** Work that isn't needed for its acceptance criteria becomes a new work item for the PO (see "work outside the story"), not extra commits.
 
 **Verify every write to Boards.** After each `wit_work_item_write` call that changes a state or an assignee, or creates an item, read the item back (`wit_work_item`, action `get`) and compare: the state, the assignee and the parent must be what you asked for. A call that returns without an error isn't proof: a board rule or another person's change can undo it. If it doesn't match, try once more with the fresh `/rev`; if it still doesn't match, stop and tell the dev what the board shows. The plugin's guard also checks state changes and tells you when the board kept another state. If a `create` call fails or times out, query for the item (same title, same parent) before creating it again: it may exist.
@@ -51,7 +51,8 @@ Decide by state:
 
 | State | Action |
 |---|---|
-| `ready` | Take it: go to step 2. |
+| `ready`, unassigned or assigned to you | Take it: go to step 2. |
+| `ready`, assigned to someone else | Stop. The PO gave it to that person; say who. The PO reassigns it (in Boards or with `/ai-flow:assign`) if you should take it. |
 | `inProgress`, assigned to you | Resume: if there's already a branch or plan, continue where it left off; if its PR is merged, go to step 6. |
 | `inProgress`, assigned to someone else | Stop. Say who has it. |
 | `blocked`, assigned to you | Read the last comment. If the blocker is gone, move it back to `inProgress` and resume; otherwise stop. |

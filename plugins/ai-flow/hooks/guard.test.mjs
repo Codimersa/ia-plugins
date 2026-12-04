@@ -27,10 +27,14 @@ afterEach(() => {
   rmSync(cache, { recursive: true, force: true });
 });
 
+// The person's own file (their role) lives in the home folder; tests point the guard at a throwaway one.
+const userFile = () => join(cache, "ai-flow.user.json");
+const asRole = (role) => writeFileSync(userFile(), JSON.stringify({ role }));
+
 function run(input, { dir = repo, raw } = {}) {
   const r = spawnSync(process.execPath, [GUARD], {
     input: raw ?? JSON.stringify({ cwd: dir, ...input }),
-    env: { ...process.env, CLAUDE_PROJECT_DIR: dir, AI_FLOW_GUARD_CACHE: cache },
+    env: { ...process.env, CLAUDE_PROJECT_DIR: dir, AI_FLOW_GUARD_CACHE: cache, AI_FLOW_USER_FILE: userFile() },
     encoding: "utf8",
   });
   return { code: r.status, err: r.stderr };
@@ -434,4 +438,50 @@ test("a folder with no ai-flow repo above it is left alone", () => {
   } finally {
     rmSync(other, { recursive: true, force: true });
   }
+});
+
+// --- the PO's own machine: releasing a story to the devs ---
+
+test("with the PO role, a story can move to ready", () => {
+  asRole("po");
+  sawItem(31, "Product Backlog Item");
+  assert.equal(setState(31, "Ready").code, 0);
+  assert.equal(setState(31, "ready").code, 0);
+});
+
+test("with the PO role, closing a story is still blocked", () => {
+  asRole("po");
+  sawItem(31, "Product Backlog Item");
+  const r = setState(31, "Done");
+  assert.equal(r.code, 2);
+  assert.match(r.err, /Only the PO does that, in Azure Boards/);
+});
+
+test("with the PO role, a batch that readies one story and closes another is blocked by the second", () => {
+  asRole("po");
+  sawItem(31, "Product Backlog Item");
+  sawItem(32, "Product Backlog Item");
+  const r = pre(WRITE, {
+    action: "update_batch",
+    batchUpdates: [
+      { id: 31, updates: [{ op: "add", path: "/fields/System.State", value: "Ready" }] },
+      { id: 32, updates: [{ op: "add", path: "/fields/System.State", value: "Done" }] },
+    ],
+  });
+  assert.equal(r.code, 2);
+  assert.match(r.err, /"Done"/);
+});
+
+test("any other role, no role, or a broken file keeps ready blocked, and says who can", () => {
+  sawItem(31, "Product Backlog Item");
+  for (const role of ["dev", "lead", "", 7]) {
+    asRole(role);
+    const r = setState(31, "Ready");
+    assert.equal(r.code, 2, String(role));
+    assert.match(r.err, /assign/);
+  }
+  writeFileSync(userFile(), "{ not json");
+  assert.equal(setState(31, "Ready").code, 2);
+  rmSync(userFile());
+  assert.equal(setState(31, "Ready").code, 2);
 });

@@ -3,7 +3,9 @@
 //
 // PreToolUse blocks the agent from:
 //   1. moving a story (any work item that isn't a Task) to the configured `ready` or `closed`
-//      state: only the PO does that, in Boards;
+//      state: only the PO does that. `closed` is always blocked (the PO closes in Boards).
+//      `ready` is allowed on the PO's own machine, where `/ai-flow:setup` saved the role `po`
+//      in ~/.claude/ai-flow.user.json: that is how `/ai-flow:assign` releases a story;
 //   2. writing closing keywords before AB#<id> in a commit or pull request
 //      (the Azure Boards GitHub app would try to close the story).
 //
@@ -234,6 +236,16 @@ if (/azure-devops__wit_work_item_write$/.test(tool)) {
   }
   if (guarded.size === 0) allow();
 
+  // The person's role, saved by `/ai-flow:setup`. Anything but a readable "po" counts as not the PO.
+  let role = "";
+  try {
+    const file = process.env.AI_FLOW_USER_FILE || join(homedir(), ".claude", "ai-flow.user.json");
+    role = String(JSON.parse(readFileSync(file, "utf8")).role || "").toLowerCase();
+  } catch {}
+  const readyName = String(states.ready || "").toLowerCase();
+  if (role === "po" && guarded.get(readyName) === "ready") guarded.delete(readyName);
+  if (guarded.size === 0) allow();
+
   // One entry per work item the call touches: update_batch carries several, each with its own id.
   const cache = readCache();
   const targets = Array.isArray(args.batchUpdates) && args.batchUpdates.length
@@ -249,6 +261,9 @@ if (/azure-devops__wit_work_item_write$/.test(tool)) {
       if (!key) continue;
       if (!type) {
         block(`work item ${id ?? ""} would move to "${value}", but its type isn't known yet. Read it first (wit_work_item, action get) and retry: a Task is allowed, a story is not.`);
+      }
+      if (key === "ready") {
+        block(`the agent can't move a ${type} to "${value}" (the flow's \`ready\` state) here. Only the PO does that: in Azure Boards, or with /ai-flow:assign on a machine set up with the PO role (/ai-flow:setup po). Tell the user.`);
       }
       block(`the agent can't move a ${type} to "${value}" (the flow's \`${key}\` state). Only the PO does that, in Azure Boards. Tell the user to move it there.`);
     }

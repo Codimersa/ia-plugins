@@ -12,7 +12,7 @@ A story (User Story or Product Backlog Item) is **ready to take** when it meets 
 | Description | The sections below, in Markdown. |
 | Acceptance Criteria (`Microsoft.VSTS.Common.AcceptanceCriteria`) | Numbered list of Given / When / Then criteria, in the format below. |
 | Parent | The Feature or Epic it belongs to. |
-| State | The configured `ready` state, set by the PO. Never set by the agent. |
+| State | The configured `ready` state, set by the PO: in Boards, or with `/ai-flow:assign` on the PO's machine. Never set by the agent on its own. |
 
 ## Description sections
 

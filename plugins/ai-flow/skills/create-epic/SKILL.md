@@ -14,7 +14,7 @@ Talk to the user in their language (the team works in Spanish). The person using
 - BMAD only plans. Never run `bmad-build`, `bmad-build-auto` or the dev agent (`bmad-agent-dev`).
 - Azure Boards is the source of truth for the work (epic, stories). The project wiki is the source of truth for the documents (idea, PRD, design, architecture), versioned by the wiki's history. Files in `_bmad-output/` are drafts: after publishing, documents change in the wiki and stories in Boards.
 - There is a human approval at every stage: PRD, design, architecture and stories. Don't move to the next stage without an explicit "yes".
-- Never set a story to the `ready` state or any later state. Only the PO does that, in Boards.
+- Never set a story to the `ready` state or any later state in this skill. Only the PO does that: in Boards, or with `/ai-flow:assign` once they have reviewed the story.
 
 ## 0. Prepare
 
@@ -121,5 +121,5 @@ If the wiki was used, update the epic's index page with a table of the created w
 
 Show a table with ID, type, title and link (`https://dev.azure.com/<organization>/<project>/_workitems/edit/<id>`) for everything created, plus the epic's wiki page link. Remind the PO:
 
-- Review each story in Boards and move it to `ready` when a dev should take it.
+- Review each story and move it to `ready` when a dev should take it: in Boards, or here with `/ai-flow:assign <id> [person]`, which also assigns it.
 - From now on, stories change in Boards and documents in the wiki, not in `_bmad-output/`.

@@ -10,6 +10,17 @@ Each release updates the version in `plugins/ai-flow/.claude-plugin/plugin.json`
 
 ## [Unreleased]
 
+## [1.14.0] - 2026-12-04
+
+The guard change is covered by tests. `assign` was dry-run once, read-only, on two stories that were already released: the real move on the board and a story in draft have not been run. The role is each person's own statement on their machine; the board rule that restricts the ready state to the Product Owners group (`docs/azure-boards-github-setup.md`) is what really enforces it.
+
+### Added
+- `/ai-flow:assign <id> [person]`, for POs: releases a story or bug to the devs without opening Boards. It checks the story against the contract, looks the person up in the directory, shows what will change and, with the PO's "yes", moves it from draft to ready and assigns it. It reads the item back to confirm.
+
+### Changed
+- The guard allows moving a story to `ready` on a machine whose saved role is `po` (`/ai-flow:setup po`). Everywhere else it is blocked as before, and the message says who can do it. Closing a story is still blocked for everyone: the PO closes in Boards.
+- `take-task` stops on a story in `ready` that is assigned to someone else, and says who has it.
+
 ## [1.13.0] - 2026-12-04
 
 Dry-run once as a PO and once as a dev on the pilot repo, on a machine with everything installed. Not run yet: the role question, saving the role, a machine with something missing, a repo that isn't set up.
