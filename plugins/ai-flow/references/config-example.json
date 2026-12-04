@@ -25,6 +25,7 @@
   },
   "wiki": {
     "name": "PROJECT-NAME.wiki",
+    "contextPath": "/Contexto",
     "ideasPath": "/Ideas",
     "epicsPath": "/Epicas"
   },

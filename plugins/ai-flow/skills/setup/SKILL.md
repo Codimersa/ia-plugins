@@ -46,7 +46,9 @@ Don't check or mention `gh`, GitHub accounts, the git identity, Superpowers, Spe
 
 End with what is theirs:
 
-- `/ai-flow:create-epic <idea or wiki page>`: from an idea to stories in Boards, with their approval at each stage.
+- `/ai-flow:context`: brings what the project already knows (its context page, ideas and epics) from the wiki, to start from there.
+- `/ai-flow:idea [title]`: saves an idea in the wiki even if it isn't finished, and continues it later.
+- `/ai-flow:create-epic <idea or wiki page>`: from a finished idea to stories in Boards, with their approval at each stage.
 - `/ai-flow:assign <id> [person]`: releases a story to the devs (moves it to `ready`) and assigns it, without opening Boards. It works because this machine has the PO role.
 - Only they do it: move a story to `ready` when a dev should take it (in Boards or with the command above), and to `closed` after testing it (in Boards). Use the board's real state names from the configuration.
 
@@ -88,12 +90,12 @@ If `.claude/ai-flow.json` is missing, create it from the template. If it exists 
 3. **Work item types**: detect the process. Call `mcp__azure-devops__wit_backlog`, action `list`, and read the types of the `Microsoft.RequirementCategory` level: `Product Backlog Item` (Scrum), `User Story` (Agile) or `Issue` (Basic). Save it as `workItemTypes.story`; `workItemTypes.task` is `Task`. **Bugs:** if the project has a `Bug` type, ask whether devs will take bugs with this flow. If yes, read its states (`get_type`): it must have the same `ready`, `inProgress`, `pendingAcceptance` and `closed` states as the story type. If it does, save `workItemTypes.bug` = `Bug`; if not, leave it empty and say which states are missing on Bug (the PO adds them in the process, same as for stories).
 4. **States**: read the real states of both types with `mcp__azure-devops__wit_work_item`, action `get_type`, and map them to the keys `draft`, `ready`, `inProgress`, `blocked` (optional), `pendingAcceptance`, `closed` and, for tasks, `taskStates.todo`, `taskStates.inProgress`, `taskStates.done`. Confirm the mapping with the user. Names must match exactly. If the story type lacks a state the flow needs (usually `ready` and `pendingAcceptance`), say so and point to `docs/azure-boards-github-setup.md`; don't save a state that doesn't exist.
 5. **Tasks**: ask whether `take-task` should create child Tasks from the approved plan (`createTasks`, default `true`).
-6. **Wiki**: call `mcp__azure-devops__wiki`, action `list_wikis`, with the project. If there is a project wiki (`type` `projectWiki`), save its `name` in `wiki.name` and confirm `wiki.ideasPath` (`/Ideas`) and `wiki.epicsPath` (`/Epicas`). If there is none, leave `wiki.name` empty and say how to create it: *Overview → Wiki → Create project wiki* (the MCP can't create it). Without a wiki the flow still works; documents stay in `_bmad-output/`.
+6. **Wiki**: call `mcp__azure-devops__wiki`, action `list_wikis`, with the project. If there is a project wiki (`type` `projectWiki`), save its `name` in `wiki.name` and confirm `wiki.contextPath` (`/Contexto`), `wiki.ideasPath` (`/Ideas`) and `wiki.epicsPath` (`/Epicas`). If there is none, leave `wiki.name` empty and say how to create it: *Overview → Wiki → Create project wiki* (the MCP can't create it). Without a wiki the flow still works; documents stay in `_bmad-output/`.
 7. **Dev tool**: `superpowers` or `spec-kit`.
 8. **Contract and rules**: if the `contract` file doesn't exist, offer to copy the default (`${CLAUDE_PLUGIN_ROOT}/references/story-contract.md`) to that path. If the `rules` file doesn't exist, offer to copy the template (`${CLAUDE_PLUGIN_ROOT}/references/engineering-rules-template.md`) to that path as a starting point. Don't fill it in: the team writes the rules (stack, architecture, tests, migrations). Until the `TODO` markers are gone, say in the summary that the rules are incomplete.
 9. **Test command** (`testCommand`): the one command that runs the repo's whole test suite and exits non-zero when a test fails (e.g. `npm test`, `uv run pytest`). Propose the one in the rules file's Commands table, or the one you can see in the repo (`package.json` scripts, `Makefile`, `pyproject.toml`), and confirm it with the user. With it set, the plugin's guard blocks `gh pr create` until that command has passed on the current code. Leave it empty if the repo has no tests yet, and say in the summary that the PR isn't gated on tests.
 
-Add `.claude/ai-flow.local.json` and `.claude/settings.local.json` to `.gitignore` if missing. If the dev tool is `superpowers`, add `docs/superpowers/` and `.superpowers/` too: plans and execution notes are each dev's working files, not part of the PR.
+Add `.claude/ai-flow.local.json`, `.claude/settings.local.json` and `.ai-flow/` (the local copy of the wiki that `/ai-flow:context` brings) to `.gitignore` if missing. If the dev tool is `superpowers`, add `docs/superpowers/` and `.superpowers/` too: plans and execution notes are each dev's working files, not part of the PR.
 
 ## 3. Initialize BMAD in the repo
 

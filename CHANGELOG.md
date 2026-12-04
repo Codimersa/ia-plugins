@@ -10,6 +10,19 @@ Each release updates the version in `plugins/ai-flow/.claude-plugin/plugin.json`
 
 ## [Unreleased]
 
+## [1.15.0] - 2026-12-04
+
+`wiki-pull.mjs` was run against a real project wiki on macOS (15 pages, exact copies, nothing fetched on the second run). `idea` and the first version of `context` were dry-run, read-only. Not run yet: publishing an idea or the context page, resuming an idea, the skills after their corrections, the program on Windows and Linux, and the mode without an Azure CLI session.
+
+### Added
+- `/ai-flow:context`: brings the project's context from the wiki to a local, read-only copy in `.ai-flow/wiki/` (ignored by git): the context page, the ideas and the epics' documents, with an `INDEX.md` and a report of what changed since the last run. The copy is made by a program, `scripts/wiki-pull.mjs`, with the Azure CLI session: it copies each page exactly and uses the wiki's git content ids to fetch only what changed. Without an Azure CLI session there is no local copy and the skills read the wiki directly. One direction only: the wiki is the source. With `write` it helps the PO write or update the context page from the template `references/project-context-template.md`.
+- `/ai-flow:idea`: saves an idea in the wiki even when it isn't finished, as a draft with what is known and a "to define" list, and resumes it later. It checks the idea against the project's context, never overwrites another person's edit, and marks the idea ready when nothing is pending.
+- Config key `wiki.contextPath` (default `/Contexto`). Existing configs work without it.
+
+### Changed
+- `create-epic` reads the project's context before planning and gives it to every BMAD stage, and warns when the idea it was given is still a draft.
+- `setup` and the `codimersa-ia` CLI add `.ai-flow/` to `.gitignore`.
+
 ## [1.14.0] - 2026-12-04
 
 The guard change is covered by tests. `assign` was dry-run once, read-only, on two stories that were already released: the real move on the board and a story in draft have not been run. The role is each person's own statement on their machine; the board rule that restricts the ready state to the Product Owners group (`docs/azure-boards-github-setup.md`) is what really enforces it.
