@@ -10,6 +10,7 @@ Claude Code plugin for Codimersa's AI-assisted delivery flow. POs and PMs turn a
 | `/ai-flow:create-epic <idea or wiki page>` | PO / PM | Reads the idea (text or a page in the project wiki), runs PRD → design → architecture → stories with BMAD, publishes the approved documents to the wiki and the stories to Boards in the draft state. |
 | `/ai-flow:take-task <id>` | Dev | Reads the work item (story or bug), takes it, plans and implements with TDD (Superpowers or Spec Kit), creates one Task per acceptance criterion and opens the PR. |
 | `/ai-flow:sync` | Dev | Finds your in-progress stories and bugs whose PR is already merged and moves them all to pending acceptance, with a comment for the PO. |
+| `/ai-flow:check-docs [file or folder]` | Dev or tech lead | Diagnoses whether `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` and the README still match the project (commands, paths, versions, structure) and whether they agree with each other. Reports each fault with its evidence; fixes only what you approve. Works in any repo. |
 
 ## Installation
 

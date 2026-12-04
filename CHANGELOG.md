@@ -10,6 +10,13 @@ Each release updates the version in `plugins/ai-flow/.claude-plugin/plugin.json`
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-12-04
+
+Run once, diagnosis only, on the pilot repo (a README and no agent files): it found two real faults. The fix step and the comparison between agent files have not been run yet.
+
+### Added
+- `/ai-flow:check-docs`: diagnoses whether the agent files (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`) and the README still describe the project as it is: commands, paths, versions, structure, and whether the agent files agree with each other. Every finding carries the line of the document and the file that contradicts it. It reads only; it changes a file when the dev approves the fix, and never commits.
+
 ## [1.11.1] - 2026-12-03
 
 The Azure CLI session of 1.11.0 was run for real on macOS: the server started with no browser sign-in and listed the organization's projects.

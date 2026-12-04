@@ -54,6 +54,7 @@ Opciones: `npx github:Codimersa/ia-plugins help`.
 | Dev | `/ai-flow:take-task <id de un Bug>` | Igual que una historia, pero empieza por un test que reproduce el fallo. El Bug debe tener pasos para reproducir, resultado esperado y resultado actual. |
 | Dev | `/ai-flow:sync` | Después de un merge: busca tus historias y bugs en progreso cuyo PR ya está mergeado y los pasa todos a **Ready for testing**, con un comentario para el PO. |
 | Dev | `/ai-flow:setup spec-kit` o `superpowers` | Cambia la herramienta de desarrollo (para el equipo o solo para ti). |
+| Dev o tech lead | `/ai-flow:check-docs` | Diagnostica si `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` y el README siguen describiendo el proyecto como es hoy (comandos, rutas, versiones, estructura) y si no se contradicen entre sí. Muestra cada fallo con su evidencia y corrige solo lo que apruebes. Sirve en cualquier repo. |
 
 ## El flujo
 
