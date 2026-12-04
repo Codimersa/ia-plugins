@@ -10,6 +10,13 @@ Each release updates the version in `plugins/ai-flow/.claude-plugin/plugin.json`
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-03
+
+Not yet run against a real Azure CLI session: the detection is covered by tests with a stand-in `az`.
+
+### Added
+- The Azure DevOps MCP uses the Azure CLI session when there is one: if `az` is installed and can get an Azure DevOps token, the launcher starts the server with `azcli` and no browser sign-in opens. Without it, the browser sign-in is used as before, with a note on how to stop being asked on every start. `AI_FLOW_ADO_AUTH` still wins.
+
 ## [1.10.1] - 2026-12-03
 
 Fixes from the third end-to-end run (BMAD with its questions, Superpowers with a subagent per task).

@@ -13,7 +13,9 @@ Necesitas [Claude Code](https://claude.com/claude-code) (app de escritorio o ter
 
 Reinicia Claude Code. El plugin trae el MCP de Azure DevOps (organización `codimersa`): la primera vez que se usa abre el inicio de sesión de Microsoft en el navegador. Entra con tu cuenta **de trabajo**.
 
-Funciona en macOS, Windows y Linux; solo necesita Node 20 o más. En un Linux sin pantalla (SSH, contenedor) no hay navegador: corre `az login` antes y el plugin usa esa sesión. Para elegir tú la forma de entrar en cualquier sistema, define `AI_FLOW_ADO_AUTH` (`interactive`, `azcli`, `env`, `envvar` o `pat`) antes de abrir Claude Code.
+Funciona en macOS, Windows y Linux; solo necesita Node 20 o más.
+
+**Para que no pida iniciar sesión cada vez:** instala el [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli) y corre `az login` una vez con tu cuenta de trabajo. Si el plugin encuentra esa sesión, la usa y no abre el navegador; si no, entra por el navegador como siempre. En un Linux sin pantalla (SSH, contenedor) la sesión del Azure CLI es la única opción. Para elegir tú la forma de entrar, define `AI_FLOW_ADO_AUTH` (`interactive`, `azcli`, `env`, `envvar` o `pat`) antes de abrir Claude Code.
 
 Si el repo en el que trabajas ya corrió `/ai-flow:setup`, Claude Code te ofrece instalar todo al abrirlo.
 

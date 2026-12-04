@@ -11,7 +11,7 @@
       "name": "ai-flow",
       "source": "./plugins/ai-flow",
       "description": "AI-assisted delivery flow: create epics with BMAD and publish them to Azure Boards; take a work item and implement it with TDD using Superpowers or Spec Kit; sync merged work back to the board.",
-      "version": "1.10.1"
+      "version": "1.11.0"
     }
   ]
 }
